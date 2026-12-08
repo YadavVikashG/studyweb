@@ -57,6 +57,8 @@ Keep `MONGODB_URI`, `JWT_SECRET`, and admin credentials only in the backend host
 
 The URLs below are examples; replace them with the domains shown in your own Railway and Vercel projects.
 
+Set the Vercel project's **Root Directory** to `frontend`. The included `frontend/vercel.json` rewrites client-side routes such as `/admin` and `/reset-password` to the React app, so refreshing or opening a reset link does not show Vercel's 404 page.
+
 1. **Deploy the API to Railway.** In Railway, create a project from this GitHub repository and add a service for it. Set the service's **Root Directory** to `/backend`. Railway will build the included `backend/Dockerfile`. In the service's **Variables** settings, add:
 
    ```text
