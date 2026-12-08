@@ -53,6 +53,39 @@ In the Vercel project settings, add `VITE_API_URL` with the backend's public bas
 
 Keep `MONGODB_URI`, `JWT_SECRET`, and admin credentials only in the backend host's private environment settings. Never put them in Vercel `VITE_` variables or commit them to Git.
 
+### Full example: Railway API + Vercel website
+
+The URLs below are examples; replace them with the domains shown in your own Railway and Vercel projects.
+
+1. **Deploy the API to Railway.** In Railway, create a project from this GitHub repository and add a service for it. Set the service's **Root Directory** to `/backend`. Railway will build the included `backend/Dockerfile`. In the service's **Variables** settings, add:
+
+   ```text
+   MONGODB_URI=mongodb+srv://<ATLAS_USER>:<URL_ENCODED_PASSWORD>@<ATLAS_CLUSTER>/vamica?retryWrites=true&w=majority
+   JWT_SECRET=<paste-a-new-random-secret-here>
+   FRONTEND_URL=https://your-academy.vercel.app
+   ADMIN_EMAIL=your-admin-email@example.com
+   ADMIN_PASSWORD=<a-unique-password-of-at-least-12-characters>
+   ```
+
+   Copy the MongoDB URI from Atlas and substitute your database username, URL-encoded password, and cluster host. Generate a JWT secret on your computer with `openssl rand -base64 48`; paste its output directly into Railway's `JWT_SECRET` variable. Do not put these values in GitHub or Vercel. Railway provides the `PORT` variable automatically.
+
+2. **Allow the API to connect to Atlas.** In Atlas, open **Security → Network Access** and configure access for the backend service's outbound IP according to your hosting provider's current instructions. Keep the database user limited to the academy database.
+
+3. **Get the API's public URL.** In Railway, open the backend service's **Settings → Networking** and generate a public domain. For example, it might look like `https://vamica-api-production.up.railway.app`. This is the API URL; it is different from your Vercel website URL.
+
+4. **Connect Vercel to the API.** In Vercel, open your website project and go to **Settings → Environment Variables**. Add:
+
+   ```text
+   Name:  VITE_API_URL
+   Value: https://vamica-api-production.up.railway.app
+   ```
+
+   Use your actual Railway domain and do not append `/api`. Apply it to **Production**, then redeploy the website. `VITE_API_URL` is included in the public frontend build, so it must contain only the API address—not passwords or secrets.
+
+5. **Set the exact website origin on Railway.** In the Railway service variables, make sure `FRONTEND_URL` is exactly your Vercel site's origin, such as `https://your-academy.vercel.app`—no path and no trailing slash. If you use a custom domain, use that domain instead. Save the variable and redeploy/restart the API.
+
+6. **Try signing in again.** Open the Vercel website and sign in. If the API still cannot be reached, check the Railway deploy/runtime logs, verify that the Railway domain opens, and confirm the Atlas network access and `FRONTEND_URL` values.
+
 ## Main API routes
 
 | Method | Route | Access |
