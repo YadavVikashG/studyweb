@@ -226,7 +226,7 @@ function Dashboard({ user, token, onSignOut, onNavigate, theme, onToggleTheme })
   const nextLesson = LESSONS.find((lesson) => !completed.includes(lesson.id)) || LESSONS[LESSONS.length - 1];
   const firstName = useMemo(() => user.email.split("@")[0].split(/[._-]/)[0], [user.email]);
   const activeLesson = LESSONS.find((lesson) => lesson.id === activeLessonId);
-  const sectionName = { home: "Overview", roadmap: "60-day roadmap", projects: "Portfolio projects", interviews: "Interview preparation", profile: "My profile", settings: "Settings" }[section];
+  const sectionName = { home: "Overview", roadmap: "60-day roadmap", math: "Math tricks", projects: "Portfolio projects", interviews: "Interview preparation", profile: "My profile", settings: "Settings" }[section];
 
   useEffect(() => {
     api("/api/progress", { token })
@@ -271,6 +271,7 @@ function Dashboard({ user, token, onSignOut, onNavigate, theme, onToggleTheme })
       <div className="nav-label">LEARNING</div>
       <button className={`side-link ${section === "home" ? "active" : ""}`} onClick={() => openSection("home")}><Icon name="home" /> Overview</button>
       <button className={`side-link ${section === "roadmap" || section === "learn" ? "active" : ""}`} onClick={() => openSection("roadmap")}><Icon name="roadmap" /> 60-day roadmap</button>
+      <button className={`side-link ${section === "math" ? "active" : ""}`} onClick={() => openSection("math")}><Icon name="target" /> Math tricks</button>
       <button className={`side-link ${section === "projects" ? "active" : ""}`} onClick={() => openSection("projects")}><Icon name="projects" /> Portfolio projects</button>
       <button className={`side-link ${section === "interviews" ? "active" : ""}`} onClick={() => openSection("interviews")}><Icon name="spark" /> Interview prep</button>
       <div className="nav-label nav-label-spaced">YOUR ACCOUNT</div>
@@ -311,7 +312,7 @@ function Dashboard({ user, token, onSignOut, onNavigate, theme, onToggleTheme })
           completed={completed}
           streak={streak}
           goalHours={goalHours}
-        /> : <CurriculumPage
+        /> : section === "math" ? <MathTricksPage /> : <CurriculumPage
           section={section}
           completed={completed}
           onSelect={openLesson}
@@ -362,6 +363,93 @@ function ProfilePage({ user, completed, streak, goalHours }) {
       <div className="profile-details"><div><small>EMAIL ADDRESS</small><strong>{user.email}</strong></div><div><small>ACCOUNT TYPE</small><strong>{user.role === "ADMIN" ? "Administrator" : "Learner"}</strong></div></div>
       <div className="profile-metrics"><div><strong>{completedCount}<small> / 60</small></strong><span>LESSONS COMPLETED</span></div><div><strong>{streak}<small> days</small></strong><span>LEARNING STREAK</span></div><div><strong>{goalHours}<small> hr / day</small></strong><span>STUDY GOAL</span></div></div>
     </article>
+  </section>;
+}
+
+const MATH_TRICK_CATEGORIES = [
+  {
+    id: "addition",
+    label: "Addition",
+    symbol: "+",
+    intro: "Make friendly numbers, then adjust. Your answer stays the same when you move a little from one number to another.",
+    tricks: [
+      { title: "Make a ten", explanation: "When two small numbers are close to 10, move just enough to make 10 first.", example: "8 + 7", steps: ["8 needs 2 to become 10.", "Split 7 into 2 and 5.", "10 + 5 = 15."], practice: "9 + 6", answer: "9 needs 1 to become 10. Split 6 into 1 and 5: 10 + 5 = 15." },
+      { title: "Make a hundred", explanation: "Move a few units from the second number to turn the first number into 100.", example: "198 + 37", steps: ["198 needs 2 to become 200.", "Take 2 from 37, leaving 35.", "200 + 35 = 235."], practice: "99 + 26", answer: "99 needs 1 to become 100. Take 1 from 26, leaving 25: 100 + 25 = 125." },
+      { title: "Add tens and ones separately", explanation: "Break each number into tens and ones. Add the tens together, then add the ones.", example: "46 + 32", steps: ["40 + 30 = 70.", "6 + 2 = 8.", "70 + 8 = 78."], practice: "53 + 24", answer: "50 + 20 = 70, and 3 + 4 = 7. Then 70 + 7 = 77." },
+      { title: "Add 9 by adding 10", explanation: "Adding 10 is easy. Add 10, then take 1 back because 9 is one less than 10.", example: "56 + 9", steps: ["56 + 10 = 66.", "Take away 1.", "66 - 1 = 65."], practice: "34 + 9", answer: "34 + 10 = 44, then 44 - 1 = 43." },
+      { title: "Use a double for near doubles", explanation: "If the numbers are almost the same, double one number and add or subtract the small difference.", example: "28 + 29", steps: ["28 + 28 = 56.", "29 is 1 more than 28.", "56 + 1 = 57."], practice: "16 + 17", answer: "16 + 16 = 32, then add 1: 33." },
+    ],
+  },
+  {
+    id: "subtraction",
+    label: "Subtraction",
+    symbol: "−",
+    intro: "Subtract by finding the gap, using a friendly number, or splitting a number into tens and ones.",
+    tricks: [
+      { title: "Count up to find the gap", explanation: "For close numbers, start at the smaller number and count up to the bigger one.", example: "52 - 48", steps: ["48 to 50 is 2.", "50 to 52 is 2.", "2 + 2 = 4, so the gap is 4."], practice: "73 - 69", answer: "69 to 70 is 1, and 70 to 73 is 3. The gap is 1 + 3 = 4." },
+      { title: "Subtract a friendly number", explanation: "Round the number you subtract to a nearby easy number, then fix the small change.", example: "63 - 28", steps: ["28 is 2 less than 30.", "63 - 30 = 33.", "We subtracted 2 too many, so add 2 back: 35."], practice: "81 - 39", answer: "39 is 1 less than 40. 81 - 40 = 41, then add 1 back: 42." },
+      { title: "Take away tens and ones", explanation: "Split both numbers into tens and ones, then subtract each part.", example: "87 - 42", steps: ["80 - 40 = 40.", "7 - 2 = 5.", "40 + 5 = 45."], practice: "96 - 53", answer: "90 - 50 = 40, and 6 - 3 = 3. The answer is 43." },
+      { title: "Use addition to check", explanation: "Subtraction asks what is left. You can check by adding the answer back to the number you took away.", example: "100 - 67", steps: ["67 to 70 is 3.", "70 to 100 is 30.", "3 + 30 = 33. Check: 67 + 33 = 100."], practice: "90 - 58", answer: "58 to 60 is 2, and 60 to 90 is 30. The answer is 32. Check: 58 + 32 = 90." },
+    ],
+  },
+  {
+    id: "multiplication",
+    label: "Multiplication",
+    symbol: "×",
+    intro: "Multiplication is equal groups. Break a hard number into smaller friendly parts and multiply each part.",
+    tricks: [
+      { title: "Break apart one number", explanation: "Split a number into tens and ones, multiply each piece, then add the pieces.", example: "23 × 4", steps: ["Split 23 into 20 and 3.", "20 × 4 = 80; 3 × 4 = 12.", "80 + 12 = 92."], practice: "32 × 3", answer: "30 × 3 = 90, and 2 × 3 = 6. 90 + 6 = 96." },
+      { title: "Multiply by 5", explanation: "Multiplying by 5 is the same as multiplying by 10 and then sharing the answer into 2 equal parts.", example: "68 × 5", steps: ["68 × 10 = 680.", "Half of 680 is 340.", "So 68 × 5 = 340."], practice: "42 × 5", answer: "42 × 10 = 420. Half of 420 is 210." },
+      { title: "Multiply by 9", explanation: "9 is one less than 10, so multiply by 10 and subtract one copy of the number.", example: "47 × 9", steps: ["47 × 10 = 470.", "Take away 47.", "470 - 47 = 423."], practice: "26 × 9", answer: "26 × 10 = 260. Then 260 - 26 = 234." },
+      { title: "Multiply by 11", explanation: "11 means 10 groups plus 1 more group. Add those two easy products.", example: "34 × 11", steps: ["34 × 10 = 340.", "Add one more 34.", "340 + 34 = 374."], practice: "21 × 11", answer: "21 × 10 = 210. Add 21: 231." },
+      { title: "Double one, halve the other", explanation: "You can double one factor and halve the other; the total product stays the same.", example: "16 × 25", steps: ["Half 16 to get 8, and double 25 to get 50: 8 × 50.", "Half 8 to get 4, and double 50 to get 100: 4 × 100.", "4 × 100 = 400."], practice: "12 × 25", answer: "Half 12 and double 25: 6 × 50. Half 6 and double 50: 3 × 100 = 300." },
+      { title: "Square a number ending in 5", explanation: "For a number ending in 5, multiply the part before 5 by the next whole number, then put 25 at the end.", example: "35 × 35", steps: ["The part before 5 is 3; the next number is 4.", "3 × 4 = 12.", "Put 25 after 12: 1,225."], practice: "25 × 25", answer: "2 × 3 = 6. Put 25 after 6: 625." },
+      { title: "Use 100 for numbers near 100", explanation: "If a number is just below 100, multiply 100 first, then subtract the extra groups.", example: "98 × 7", steps: ["100 × 7 = 700.", "98 is 2 less than 100, so subtract 2 × 7 = 14.", "700 - 14 = 686."], practice: "99 × 6", answer: "100 × 6 = 600. Subtract 6 because 99 is one less than 100: 594." },
+    ],
+  },
+  {
+    id: "division",
+    label: "Division",
+    symbol: "÷",
+    intro: "Division shares things into equal groups. Multiplication is its partner and can help you check your answer.",
+    tricks: [
+      { title: "Use the multiplication family", explanation: "Ask which number times the divisor makes the number you are sharing.", example: "84 ÷ 7", steps: ["Think: 7 times what equals 84?", "7 × 12 = 84.", "So 84 ÷ 7 = 12."], practice: "63 ÷ 9", answer: "9 × 7 = 63, so 63 ÷ 9 = 7." },
+      { title: "Split into easy pieces", explanation: "Break the number being divided into parts that are easy to divide.", example: "168 ÷ 4", steps: ["Split 168 into 160 and 8.", "160 ÷ 4 = 40; 8 ÷ 4 = 2.", "40 + 2 = 42."], practice: "96 ÷ 3", answer: "Split 96 into 90 and 6. 90 ÷ 3 = 30, 6 ÷ 3 = 2, so the answer is 32." },
+      { title: "Divide by 5", explanation: "Dividing by 5 is the same as doubling the number and then dividing by 10.", example: "145 ÷ 5", steps: ["Double 145: 145 × 2 = 290.", "Divide 290 by 10: 29.", "So 145 ÷ 5 = 29."], practice: "85 ÷ 5", answer: "85 × 2 = 170. 170 ÷ 10 = 17." },
+      { title: "Divide by 25", explanation: "There are 4 groups of 25 in 100. Multiply by 4, then divide by 100.", example: "600 ÷ 25", steps: ["600 × 4 = 2,400.", "2,400 ÷ 100 = 24.", "So 600 ÷ 25 = 24."], practice: "300 ÷ 25", answer: "300 × 4 = 1,200. 1,200 ÷ 100 = 12." },
+      { title: "Divide by 4 by halving twice", explanation: "Dividing by 4 means sharing into 4 equal groups. Half the number, then half it again.", example: "76 ÷ 4", steps: ["Half of 76 is 38.", "Half of 38 is 19.", "So 76 ÷ 4 = 19."], practice: "84 ÷ 4", answer: "Half of 84 is 42. Half of 42 is 21." },
+      { title: "Estimate, then check", explanation: "Round to a nearby friendly number to guess the answer, then check with multiplication.", example: "198 ÷ 6", steps: ["198 is close to 200; 200 ÷ 6 is about 33.", "Try 33: 33 × 6 = 198.", "The exact answer is 33."], practice: "144 ÷ 8", answer: "144 is close to 160, and 160 ÷ 8 = 20, so guess near 20. Check: 18 × 8 = 144, so the exact answer is 18." },
+    ],
+  },
+];
+
+function MathTricksPage() {
+  const [activeCategoryId, setActiveCategoryId] = useState("addition");
+  const activeCategory = MATH_TRICK_CATEGORIES.find((category) => category.id === activeCategoryId);
+
+  return <section className="math-page">
+    <header className="math-hero">
+      <div className="math-hero-orb" aria-hidden="true">× ÷ + −</div>
+      <span className="section-kicker">QUICK MATH WORKSHOP</span>
+      <h1>Make numbers easier.</h1>
+      <p>Friendly ways to add, subtract, multiply, and divide—one small step at a time.</p>
+      <div className="math-hero-stats"><span><strong>{MATH_TRICK_CATEGORIES.reduce((total, category) => total + category.tricks.length, 0)}</strong> handy tricks</span><span><strong>4</strong> number skills</span></div>
+    </header>
+    <div className="math-note"><span>★</span><p><strong>First, understand the idea.</strong> Tricks are shortcuts, not magic. If one feels confusing, use the regular written method and check your answer.</p></div>
+    <nav className="math-category-tabs" aria-label="Choose a math skill">
+      {MATH_TRICK_CATEGORIES.map((category) => <button key={category.id} type="button" className={activeCategoryId === category.id ? "active" : ""} aria-pressed={activeCategoryId === category.id} onClick={() => setActiveCategoryId(category.id)}>
+        <span>{category.symbol}</span>{category.label}<small>{category.tricks.length}</small>
+      </button>)}
+    </nav>
+    <div className="math-category-heading"><div><span className="section-kicker">PICK A SHORTCUT</span><h2>{activeCategory.label} tricks</h2><p>{activeCategory.intro}</p></div></div>
+    <div className="math-trick-grid">{activeCategory.tricks.map((trick, index) => <article className="math-trick-card" key={trick.title}>
+      <div className="math-trick-top"><span>TRICK {String(index + 1).padStart(2, "0")}</span><span className="math-trick-symbol">{activeCategory.symbol}</span></div>
+      <h3>{trick.title}</h3>
+      <p className="math-trick-description">{trick.explanation}</p>
+      <div className="math-worked-example"><span>LET'S TRY IT</span><strong>{trick.example}</strong><ol>{trick.steps.map((step) => <li key={step}>{step}</li>)}</ol></div>
+      <div className="math-practice"><span>YOUR TURN</span><strong>{trick.practice}</strong><details><summary>Show the answer</summary><p>{trick.answer}</p></details></div>
+    </article>)}</div>
+    <footer className="math-footer">A good trick should make the steps clearer. Practice slowly first; speed comes later.</footer>
   </section>;
 }
 
