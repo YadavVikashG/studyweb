@@ -45,6 +45,14 @@ npm run dev
 
 Open the Vite URL (normally `http://localhost:5173`). The Vite development server proxies `/api` requests to the local backend on port 8080, including when the page is opened through a forwarded development URL. If the API is hosted elsewhere, set `VITE_API_URL` before starting Vite.
 
+## Deploy the frontend on Vercel
+
+Vercel hosts the React frontend; it does not run this Spring Boot API. Deploy the backend separately to a Java-capable host, configure its MongoDB/JWT settings there, and set its `FRONTEND_URL` to the exact public Vercel site origin (for example, `https://your-site.vercel.app`).
+
+In the Vercel project settings, add `VITE_API_URL` with the backend's public base URL (for example, `https://your-api.example.com`, without an `/api` suffix), then redeploy so the value is included in the frontend build. If you change the Vercel domain, update the backend's `FRONTEND_URL` and restart/redeploy the backend. Vercel preview deployments need their own permitted origin if you want to test them.
+
+Keep `MONGODB_URI`, `JWT_SECRET`, and admin credentials only in the backend host's private environment settings. Never put them in Vercel `VITE_` variables or commit them to Git.
+
 ## Main API routes
 
 | Method | Route | Access |
