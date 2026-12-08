@@ -4,11 +4,21 @@ import { LESSONS, PHASES } from "./curriculum.js";
 
 function App() {
   const [token, setToken] = useState(() => localStorage.getItem("vamica-token") || "");
+  const [theme, setTheme] = useState(() => localStorage.getItem("vamica-theme") || "light");
   const [user, setUser] = useState(() => {
     try { return JSON.parse(localStorage.getItem("vamica-user") || "null"); } catch { return null; }
   });
   const [page, setPage] = useState(() => window.location.pathname.replace("/", "") || (token ? "dashboard" : "login"));
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("vamica-theme", theme);
+  }, [theme]);
+
+  function toggleTheme() {
+    setTheme((current) => current === "light" ? "dark" : "light");
+  }
 
   function signIn(data) {
     localStorage.setItem("vamica-token", data.token);
@@ -40,17 +50,24 @@ function App() {
 
   if (page === "reset-password") {
     const resetToken = new URLSearchParams(window.location.search).get("token") || "";
-    return <ResetPassword resetToken={resetToken} onNavigate={navigate} />;
+    return <ResetPassword resetToken={resetToken} onNavigate={navigate} theme={theme} onToggleTheme={toggleTheme} />;
   }
   if (page === "login" || page === "register" || page === "forgot-password") {
-    return <AuthPage page={page} onNavigate={navigate} onSignIn={signIn} />;
+    return <AuthPage page={page} onNavigate={navigate} onSignIn={signIn} theme={theme} onToggleTheme={toggleTheme} />;
   }
-  if (!token || !user) return <AuthPage page="login" onNavigate={navigate} onSignIn={signIn} />;
+  if (!token || !user) return <AuthPage page="login" onNavigate={navigate} onSignIn={signIn} theme={theme} onToggleTheme={toggleTheme} />;
   if (page === "admin") {
-    if (user.role !== "ADMIN") return <Dashboard user={user} token={token} onSignOut={signOut} onNavigate={navigate} />;
-    return <AdminPanel token={token} user={user} onSignOut={signOut} onNavigate={navigate} />;
+    if (user.role !== "ADMIN") return <Dashboard user={user} token={token} onSignOut={signOut} onNavigate={navigate} theme={theme} onToggleTheme={toggleTheme} />;
+    return <AdminPanel token={token} user={user} onSignOut={signOut} onNavigate={navigate} theme={theme} onToggleTheme={toggleTheme} />;
   }
-  return <Dashboard user={user} token={token} onSignOut={signOut} onNavigate={navigate} />;
+  return <Dashboard user={user} token={token} onSignOut={signOut} onNavigate={navigate} theme={theme} onToggleTheme={toggleTheme} />;
+}
+
+function ThemeToggle({ theme, onToggleTheme }) {
+  const isDark = theme === "dark";
+  return <button className="theme-toggle" type="button" onClick={onToggleTheme} aria-label={`Switch to ${isDark ? "light" : "dark"} mode`} title={`Switch to ${isDark ? "light" : "dark"} mode`}>
+    <span aria-hidden="true">{isDark ? "☼" : "☾"}</span><span className="theme-toggle-label">{isDark ? "Light mode" : "Dark mode"}</span>
+  </button>;
 }
 
 function Brand({ compact = false }) {
@@ -60,7 +77,7 @@ function Brand({ compact = false }) {
   </div>;
 }
 
-function AuthPage({ page, onNavigate, onSignIn }) {
+function AuthPage({ page, onNavigate, onSignIn, theme, onToggleTheme }) {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
@@ -108,6 +125,7 @@ function AuthPage({ page, onNavigate, onSignIn }) {
       <div className="aside-footer">A practical path to your first IT role <span>✦</span></div>
     </section>
     <section className="auth-main">
+      <div className="auth-theme-control"><ThemeToggle theme={theme} onToggleTheme={onToggleTheme} /></div>
       <div className="auth-mobile-brand"><Brand /></div>
       <div className="auth-card">
         <div className="auth-step">{page === "register" ? "GET STARTED" : page === "forgot-password" ? "ACCOUNT RECOVERY" : "YOUR LEARNING SPACE"}</div>
@@ -134,7 +152,7 @@ function AuthPage({ page, onNavigate, onSignIn }) {
   </main>;
 }
 
-function ResetPassword({ resetToken, onNavigate }) {
+function ResetPassword({ resetToken, onNavigate, theme, onToggleTheme }) {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
@@ -158,7 +176,7 @@ function ResetPassword({ resetToken, onNavigate }) {
   }
 
   return <main className="reset-page">
-    <div className="reset-card"><Brand />
+    <div className="reset-card"><div className="reset-topline"><Brand /><ThemeToggle theme={theme} onToggleTheme={onToggleTheme} /></div>
       <div className="auth-step">ACCOUNT RECOVERY</div><h2>Choose a new password</h2>
       <p className="muted">Use at least 8 characters. Your link can only be used once.</p>
       <form className="form-stack" onSubmit={submit}>
@@ -173,18 +191,19 @@ function ResetPassword({ resetToken, onNavigate }) {
   </main>;
 }
 
-function Dashboard({ user, token, onSignOut, onNavigate }) {
+function Dashboard({ user, token, onSignOut, onNavigate, theme, onToggleTheme }) {
   const [completed, setCompleted] = useState([]);
   const [streak, setStreak] = useState(0);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [section, setSection] = useState("home");
   const [activeLessonId, setActiveLessonId] = useState("");
+  const [goalHours, setGoalHours] = useState(() => Number(localStorage.getItem("vamica-study-goal")) || 3);
   const completionPercent = Math.round((completed.filter((id) => LESSONS.some((lesson) => lesson.id === id)).length / LESSONS.length) * 100);
   const nextLesson = LESSONS.find((lesson) => !completed.includes(lesson.id)) || LESSONS[LESSONS.length - 1];
   const firstName = useMemo(() => user.email.split("@")[0].split(/[._-]/)[0], [user.email]);
   const activeLesson = LESSONS.find((lesson) => lesson.id === activeLessonId);
-  const sectionName = { home: "Overview", roadmap: "60-day roadmap", projects: "Portfolio projects", interviews: "Interview preparation" }[section];
+  const sectionName = { home: "Overview", roadmap: "60-day roadmap", projects: "Portfolio projects", interviews: "Interview preparation", profile: "My profile", settings: "Settings" }[section];
 
   useEffect(() => {
     api("/api/progress", { token })
@@ -205,6 +224,11 @@ function Dashboard({ user, token, onSignOut, onNavigate }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function updateGoal(hours) {
+    setGoalHours(Number(hours));
+    localStorage.setItem("vamica-study-goal", String(hours));
+  }
+
   async function completeLesson(id) {
     setError("");
     try {
@@ -222,17 +246,19 @@ function Dashboard({ user, token, onSignOut, onNavigate }) {
     <aside className="sidebar">
       <Brand />
       <div className="nav-label">LEARNING</div>
-      <button className={`side-link ${section === "home" ? "active" : ""}`} onClick={() => openSection("home")}><span>⌂</span> My dashboard</button>
+      <button className={`side-link ${section === "home" ? "active" : ""}`} onClick={() => openSection("home")}><span>⌂</span> Overview</button>
       <button className={`side-link ${section === "roadmap" || section === "learn" ? "active" : ""}`} onClick={() => openSection("roadmap")}><span>▤</span> 60-day roadmap</button>
       <button className={`side-link ${section === "projects" ? "active" : ""}`} onClick={() => openSection("projects")}><span>◫</span> Portfolio projects</button>
       <button className={`side-link ${section === "interviews" ? "active" : ""}`} onClick={() => openSection("interviews")}><span>✦</span> Interview prep</button>
       <div className="nav-label nav-label-spaced">YOUR ACCOUNT</div>
+      <button className={`side-link ${section === "profile" ? "active" : ""}`} onClick={() => openSection("profile")}><span>◉</span> My profile</button>
+      <button className={`side-link ${section === "settings" ? "active" : ""}`} onClick={() => openSection("settings")}><span>⚙</span> Settings</button>
       {user.role === "ADMIN" && <button className="side-link" onClick={() => onNavigate("admin")}><span>⚙</span> Admin panel</button>}
       <button className="side-link" onClick={onSignOut}><span>↪</span> Sign out</button>
       <div className="sidebar-bottom"><div className="support-icon">✦</div><strong>Your experience is an advantage.</strong><p>Bring your manufacturing knowledge into every project you build.</p></div>
     </aside>
     <main className="main-content">
-      <header className="topbar"><div className="breadcrumb">Vamica Academy <span>/</span> <strong>{activeLesson ? `Day ${activeLesson.day}: ${activeLesson.title}` : sectionName}</strong></div><div className="top-user"><div className="user-avatar">{firstName.slice(0, 1).toUpperCase()}</div><div><strong>{firstName}</strong><small>Student account</small></div><button className="logout-icon" aria-label="Sign out" onClick={onSignOut}>↗</button></div></header>
+      <header className="topbar"><div className="breadcrumb">Vamica Academy <span>/</span> <strong>{activeLesson ? `Day ${activeLesson.day}: ${activeLesson.title}` : sectionName}</strong></div><div className="topbar-actions"><ThemeToggle theme={theme} onToggleTheme={onToggleTheme} /><ProfileMenu firstName={firstName} email={user.email} role={user.role} onSignOut={onSignOut} onSettings={() => openSection("settings")} /></div></header>
       <div className="page-content learning-content">
         {error && <div className="notice error-notice dashboard-notice" role="alert">{error}</div>}
         {activeLesson ? <LessonExperience
@@ -248,8 +274,20 @@ function Dashboard({ user, token, onSignOut, onNavigate }) {
           streak={streak}
           nextLesson={nextLesson}
           loading={loading}
+          goalHours={goalHours}
           onSelect={openLesson}
           onShowRoadmap={() => openSection("roadmap")}
+        /> : section === "settings" ? <SettingsPage
+          user={user}
+          theme={theme}
+          goalHours={goalHours}
+          onToggleTheme={onToggleTheme}
+          onGoalChange={updateGoal}
+        /> : section === "profile" ? <ProfilePage
+          user={user}
+          completed={completed}
+          streak={streak}
+          goalHours={goalHours}
         /> : <CurriculumPage
           section={section}
           completed={completed}
@@ -261,7 +299,50 @@ function Dashboard({ user, token, onSignOut, onNavigate }) {
   </div>;
 }
 
-function LearningOverview({ firstName, completed, completionPercent, streak, nextLesson, loading, onSelect, onShowRoadmap }) {
+function ProfileMenu({ firstName, email, role, onSignOut, onSettings }) {
+  function closeMenu(event) {
+    const menu = event.currentTarget.closest("details");
+    if (menu) menu.open = false;
+  }
+
+  return <details className="profile-menu">
+    <summary className="profile-trigger" aria-label="Open account menu">
+      <span className="user-avatar">{firstName.slice(0, 1).toUpperCase()}</span>
+      <span className="profile-trigger-copy"><strong>{firstName}</strong><small>{role === "ADMIN" ? "Administrator" : "Student"}</small></span>
+      <span className="profile-chevron" aria-hidden="true">⌄</span>
+    </summary>
+    <div className="profile-popover">
+      <div className="profile-popover-heading"><strong>{firstName}</strong><small>{email}</small></div>
+      {onSettings && <button className="profile-menu-item" onClick={(event) => { closeMenu(event); onSettings(); }}>⚙ <span>Settings</span></button>}
+      <button className="profile-menu-item signout-item" onClick={(event) => { closeMenu(event); onSignOut(); }}>↪ <span>Sign out</span></button>
+    </div>
+  </details>;
+}
+
+function SettingsPage({ user, theme, goalHours, onToggleTheme, onGoalChange }) {
+  return <section className="account-page">
+    <div className="account-page-heading"><span className="section-kicker">MAKE IT YOURS</span><h1>Settings</h1><p>Choose how your learning space looks and set a realistic daily target.</p></div>
+    <div className="settings-grid">
+      <article className="settings-card"><div className="settings-card-icon">◐</div><div className="settings-card-copy"><h2>Appearance</h2><p>Choose a comfortable theme. This preference is saved on this browser.</p></div><div className="settings-control"><span>{theme === "dark" ? "Dark theme" : "Light theme"}</span><ThemeToggle theme={theme} onToggleTheme={onToggleTheme} /></div></article>
+      <article className="settings-card"><div className="settings-card-icon">◷</div><div className="settings-card-copy"><h2>Daily study goal</h2><p>A steady, achievable routine beats occasional long sessions.</p></div><label className="goal-select-label" htmlFor="study-goal">Hours per day<select id="study-goal" value={goalHours} onChange={(event) => onGoalChange(event.target.value)}><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option></select></label></article>
+      <article className="settings-card account-settings-card"><div className="settings-card-icon">◉</div><div className="settings-card-copy"><h2>Account</h2><p>Your sign-in details are private. Passwords are never shown in this area.</p></div><div className="account-setting-value"><small>REGISTERED EMAIL</small><strong>{user.email}</strong></div></article>
+    </div>
+  </section>;
+}
+
+function ProfilePage({ user, completed, streak, goalHours }) {
+  const completedCount = completed.filter((id) => LESSONS.some((lesson) => lesson.id === id)).length;
+  return <section className="account-page">
+    <div className="account-page-heading"><span className="section-kicker">YOUR LEARNING IDENTITY</span><h1>My profile</h1><p>A snapshot of your progress and account in the Vamica learning program.</p></div>
+    <article className="profile-card">
+      <div className="profile-card-banner"><div className="profile-large-avatar">{user.email.slice(0, 1).toUpperCase()}</div><div><span className="section-kicker">VAMICA LEARNER</span><h2>{user.email.split("@")[0]}</h2><p>{user.role === "ADMIN" ? "Administrator" : "Career switcher · Software development"}</p></div></div>
+      <div className="profile-details"><div><small>EMAIL ADDRESS</small><strong>{user.email}</strong></div><div><small>ACCOUNT TYPE</small><strong>{user.role === "ADMIN" ? "Administrator" : "Learner"}</strong></div></div>
+      <div className="profile-metrics"><div><strong>{completedCount}<small> / 60</small></strong><span>LESSONS COMPLETED</span></div><div><strong>{streak}<small> days</small></strong><span>LEARNING STREAK</span></div><div><strong>{goalHours}<small> hr / day</small></strong><span>STUDY GOAL</span></div></div>
+    </article>
+  </section>;
+}
+
+function LearningOverview({ firstName, completed, completionPercent, streak, nextLesson, loading, goalHours, onSelect, onShowRoadmap }) {
   const completedCount = completed.filter((id) => LESSONS.some((lesson) => lesson.id === id)).length;
   const phasesInProgress = PHASES.filter((phase) => phase.lessons.some((lesson) => completed.includes(lesson.id))).length;
   const upcoming = LESSONS.filter((lesson) => !completed.includes(lesson.id)).slice(0, 3);
@@ -273,16 +354,16 @@ function LearningOverview({ firstName, completed, completionPercent, streak, nex
         <div className="hero-eyebrow"><span className="hero-live-dot" /> YOUR 60-DAY CAREER SPRINT</div>
         <h1>Build your next<br /><em>chapter in tech.</em></h1>
         <p>Real lessons, practical exercises and projects shaped around your manufacturing experience.</p>
-        <div className="hero-actions"><button className="hero-button" onClick={() => onSelect(nextLesson.id)}>{loading ? "Loading progress…" : completedCount ? "Continue learning" : "Start day one"} <span>→</span></button><span className="hero-time">◷ &nbsp;3 hours a day</span></div>
+        <div className="hero-actions"><button className="hero-button" onClick={() => onSelect(nextLesson.id)}>{loading ? "Loading progress…" : completedCount ? "Continue learning" : "Start day one"} <span>→</span></button><span className="hero-time">◷ &nbsp;{goalHours} {goalHours === 1 ? "hour" : "hours"} a day</span></div>
       </div>
       <div className="hero-visual" aria-hidden="true"><div className="hero-ring ring-a" /><div className="hero-ring ring-b" /><div className="hero-orbit"><span>✦</span></div><div className="hero-number">60<small>DAYS</small></div><div className="hero-mini-card"><span>↗</span><div><strong>{completionPercent}%</strong><small>your progress</small></div></div></div>
       <div className="hero-greeting">Welcome back, {firstName} <span>✳</span></div>
     </section>
 
     <section className="learning-stats">
-      <article className="learning-stat"><div className="learning-stat-icon purple-icon">▤</div><div><span>COURSE PROGRESS</span><strong>{completionPercent}<small>%</small></strong><div className="stat-progress"><i style={{ width: `${completionPercent}%` }} /></div><p>{completedCount} of {LESSONS.length} lessons complete</p></div></article>
-      <article className="learning-stat"><div className="learning-stat-icon coral-icon">✓</div><div><span>LEARNING STREAK</span><strong>{streak}<small> days</small></strong><p>Consistency beats cramming.</p></div></article>
-      <article className="learning-stat"><div className="learning-stat-icon mint-icon">◈</div><div><span>PHASES STARTED</span><strong>{phasesInProgress}<small> / 8</small></strong><p>Build momentum phase by phase.</p></div></article>
+      <article className="learning-stat" aria-busy={loading}><div className="learning-stat-icon purple-icon">▤</div><div><span>COURSE PROGRESS</span><strong>{loading ? <i className="skeleton-value" /> : <>{completionPercent}<small>%</small></>}</strong><div className="stat-progress"><i style={{ width: loading ? "30%" : `${completionPercent}%` }} /></div><p>{loading ? "Loading your saved progress…" : `${completedCount} of ${LESSONS.length} lessons complete`}</p></div></article>
+      <article className="learning-stat" aria-busy={loading}><div className="learning-stat-icon coral-icon">✓</div><div><span>LEARNING STREAK</span><strong>{loading ? <i className="skeleton-value short" /> : <>{streak}<small> days</small></>}</strong><p>{loading ? " " : "Consistency beats cramming."}</p></div></article>
+      <article className="learning-stat" aria-busy={loading}><div className="learning-stat-icon mint-icon">◈</div><div><span>PHASES STARTED</span><strong>{loading ? <i className="skeleton-value short" /> : <>{phasesInProgress}<small> / 8</small></>}</strong><p>{loading ? " " : "Build momentum phase by phase."}</p></div></article>
     </section>
 
     <div className="learning-section-head"><div><span className="section-kicker">THE ROAD AHEAD</span><h2>Your learning path</h2><p>Eight focused phases. One practical step at a time.</p></div><button className="view-all-button" onClick={onShowRoadmap}>Explore all 60 days <span>→</span></button></div>
@@ -340,6 +421,7 @@ function LessonExperience({ lesson, completed, onBack, onComplete, onSelect }) {
   const [saved, setSaved] = useState(() => Boolean(localStorage.getItem(`vamica-attempt-${lesson.id}`)));
   const [draftMessage, setDraftMessage] = useState("");
   const [completionMessage, setCompletionMessage] = useState("");
+  const [copyMessage, setCopyMessage] = useState("");
   const phase = PHASES.find((item) => item.id === lesson.phaseId);
   const nextLesson = LESSONS.find((item) => item.day === lesson.day + 1);
   const previousLesson = LESSONS.find((item) => item.day === lesson.day - 1);
@@ -350,7 +432,17 @@ function LessonExperience({ lesson, completed, onBack, onComplete, onSelect }) {
     setSaved(Boolean(storedAttempt));
     setDraftMessage("");
     setCompletionMessage("");
+    setCopyMessage("");
   }, [lesson.id]);
+
+  async function copyExample() {
+    try {
+      await navigator.clipboard.writeText(lesson.example);
+      setCopyMessage("Copied");
+    } catch {
+      setCopyMessage("Clipboard unavailable — select the code to copy.");
+    }
+  }
 
   function saveAttempt() {
     if (draft.trim().length < 10) {
@@ -384,7 +476,7 @@ function LessonExperience({ lesson, completed, onBack, onComplete, onSelect }) {
 
         <section className="lesson-section"><div className="lesson-section-heading"><span className="section-number">01</span><div><span className="section-kicker">UNDERSTAND THE IDEA</span><h2>What you need to know</h2></div></div><p className="lesson-explanation">{lesson.explanation}</p><div className="lesson-insight"><span>IN PRACTICE</span><p>{lesson.topic}. This skill is useful in everyday software work: make the rule clear, test the boundary, and keep the code understandable for the next person.</p></div></section>
 
-        <section className="lesson-section"><div className="lesson-section-heading"><span className="section-number">02</span><div><span className="section-kicker">READ THE CODE</span><h2>A small example</h2></div></div><div className="code-example"><div className="code-toolbar"><span><i /> <i /> <i /></span><span>{lesson.phaseId === "web" || lesson.phaseId === "react" ? "EXAMPLE" : lesson.phaseId === "database" ? "SQL / DATA" : "JAVA / PSEUDOCODE"}</span><button onClick={() => { navigator.clipboard?.writeText(lesson.example); }}>Copy code</button></div><pre><code>{lesson.example}</code></pre></div><p className="code-note">Read each line and predict what it does before moving on. Examples are for learning; this page does not execute submitted code.</p></section>
+        <section className="lesson-section"><div className="lesson-section-heading"><span className="section-number">02</span><div><span className="section-kicker">READ THE CODE</span><h2>A small example</h2></div></div><div className="code-example"><div className="code-toolbar"><span><i /> <i /> <i /></span><span>{lesson.phaseId === "web" || lesson.phaseId === "react" ? "EXAMPLE" : lesson.phaseId === "database" ? "SQL / DATA" : "JAVA / PSEUDOCODE"}</span><span className="copy-feedback" aria-live="polite">{copyMessage}</span><button onClick={copyExample}>Copy code</button></div><pre><code>{lesson.example}</code></pre></div><p className="code-note">Read each line and predict what it does before moving on. Examples are for learning; this page does not execute submitted code.</p></section>
 
         <section className="lesson-section exercise-section"><div className="lesson-section-heading"><span className="section-number">03</span><div><span className="section-kicker">YOUR TURN</span><h2>Practice the concept</h2></div><span className="exercise-badge">PRACTICE</span></div><div className="exercise-prompt"><span>CHALLENGE</span><p>{lesson.exercise}</p></div><label className="attempt-label" htmlFor="lesson-attempt">Write your approach, code or notes</label><textarea id="lesson-attempt" className="attempt-editor" value={draft} onChange={(event) => { setDraft(event.target.value); setSaved(false); setDraftMessage(""); }} placeholder="// Start with the input and expected output..." spellCheck="false" /><div className="attempt-actions"><span className="attempt-saved">{saved ? "✓ Attempt saved on this device" : "Your draft stays in this browser"}</span><button className="secondary-button" onClick={saveAttempt}>Save my attempt</button></div>{draftMessage && <p className={`attempt-message ${saved ? "saved-message" : ""}`} role="status">{draftMessage}</p>}
           <details className="self-check"><summary>Finished trying? Reveal the self-check</summary><p>{lesson.selfCheck}</p></details>
@@ -399,7 +491,7 @@ function LessonExperience({ lesson, completed, onBack, onComplete, onSelect }) {
   </section>;
 }
 
-function AdminPanel({ token, user, onSignOut, onNavigate }) {
+function AdminPanel({ token, user, onSignOut, onNavigate, theme, onToggleTheme }) {
   const [requests, setRequests] = useState([]);
   const [links, setLinks] = useState({});
   const [error, setError] = useState("");
@@ -443,7 +535,7 @@ function AdminPanel({ token, user, onSignOut, onNavigate }) {
 
   return <div className="app-shell">
     <aside className="sidebar"><Brand /><div className="nav-label">ADMINISTRATION</div><button className="side-link active"><span>⚙</span> Admin panel</button><button className="side-link" onClick={() => onNavigate("dashboard")}><span>⌂</span> Student dashboard</button><button className="side-link" onClick={onSignOut}><span>↪</span> Sign out</button><div className="sidebar-bottom"><div className="support-icon">!</div><strong>Verify before sharing</strong><p>Confirm the student's identity through a trusted channel before sending a reset link.</p></div></aside>
-    <main className="main-content"><header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>Admin panel</strong></div><div className="top-user"><div className="user-avatar admin-avatar">A</div><div><strong>{user.email}</strong><small>Administrator</small></div><button className="logout-icon" aria-label="Sign out" onClick={onSignOut}>↗</button></div></header>
+    <main className="main-content"><header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>Admin panel</strong></div><div className="topbar-actions"><ThemeToggle theme={theme} onToggleTheme={onToggleTheme} /><ProfileMenu firstName={user.email.split("@")[0]} email={user.email} role={user.role} onSignOut={onSignOut} /></div></header>
       <div className="page-content admin-content"><div className="welcome-row"><div><div className="eyebrow">ACCOUNT SUPPORT</div><h1>Password recovery requests</h1><p className="muted">Review requests and issue a one-time link only after verifying the person.</p></div><button className="secondary-button" onClick={loadRequests}>↻ Refresh</button></div>
         <div className="admin-warning"><span>ⓘ</span><div><strong>Manually send links by email or SMS</strong><p>Copy the one-time link and send it to the account holder by email or SMS after independently verifying their identity. Links expire in 30 minutes. Never ask a user for their password.</p></div></div>
         {error && <div className="notice error-notice" role="alert">{error}</div>}
