@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "./api.js";
 import { LESSONS, PHASES } from "./curriculum.js";
+import EnglishConversationPage from "./EnglishConversationPage.jsx";
 
 function App() {
   const [token, setToken] = useState(() => localStorage.getItem("vamica-token") || "");
@@ -226,7 +227,7 @@ function Dashboard({ user, token, onSignOut, onNavigate, theme, onToggleTheme })
   const nextLesson = LESSONS.find((lesson) => !completed.includes(lesson.id)) || LESSONS[LESSONS.length - 1];
   const firstName = useMemo(() => user.email.split("@")[0].split(/[._-]/)[0], [user.email]);
   const activeLesson = LESSONS.find((lesson) => lesson.id === activeLessonId);
-  const sectionName = { home: "Overview", roadmap: "60-day roadmap", math: "Math tricks", projects: "Portfolio projects", interviews: "Interview preparation", communication: "Communication practice", profile: "My profile", settings: "Settings" }[section];
+  const sectionName = { home: "Overview", roadmap: "60-day roadmap", math: "Math tricks", projects: "Portfolio projects", interviews: "Interview preparation", communication: "Communication practice", "english-conversation": "English conversation", profile: "My profile", settings: "Settings" }[section];
 
   useEffect(() => {
     api("/api/progress", { token })
@@ -275,6 +276,7 @@ function Dashboard({ user, token, onSignOut, onNavigate, theme, onToggleTheme })
       <button className={`side-link ${section === "projects" ? "active" : ""}`} onClick={() => openSection("projects")}><Icon name="projects" /> Portfolio projects</button>
       <button className={`side-link ${section === "interviews" ? "active" : ""}`} onClick={() => openSection("interviews")}><Icon name="spark" /> Interview prep</button>
       <button className={`side-link ${section === "communication" ? "active" : ""}`} onClick={() => openSection("communication")}><Icon name="spark" /> Speak & communicate</button>
+      <button className={`side-link ${section === "english-conversation" ? "active" : ""}`} onClick={() => openSection("english-conversation")}><Icon name="spark" /> English conversation</button>
       <div className="nav-label nav-label-spaced">YOUR ACCOUNT</div>
       <button className={`side-link ${section === "profile" ? "active" : ""}`} onClick={() => openSection("profile")}><Icon name="user" /> My profile</button>
       <button className={`side-link ${section === "settings" ? "active" : ""}`} onClick={() => openSection("settings")}><Icon name="settings" /> Settings</button>
@@ -313,7 +315,7 @@ function Dashboard({ user, token, onSignOut, onNavigate, theme, onToggleTheme })
           completed={completed}
           streak={streak}
           goalHours={goalHours}
-        /> : section === "math" ? <MathTricksPage /> : section === "communication" ? <CommunicationPracticePage /> : <CurriculumPage
+        /> : section === "math" ? <MathTricksPage /> : section === "communication" ? <CommunicationPracticePage /> : section === "english-conversation" ? <EnglishConversationPage /> : <CurriculumPage
           section={section}
           completed={completed}
           onSelect={openLesson}
