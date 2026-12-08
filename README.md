@@ -60,4 +60,4 @@ Open the Vite URL (normally `http://localhost:5173`). The Vite development serve
 
 ## Current scope and production notes
 
-The dashboard currently demonstrates ten lessons from the larger curriculum; lesson content, quizzes, projects, and email/SMS delivery are not implemented yet. This starter stores the short-lived bearer token in browser local storage. Before production, use HTTPS, add rate limiting and account/contact verification, and move authentication to secure, HttpOnly cookies. Protect the Atlas account with least-privilege access and configure backups.
+The dashboard includes a 60-day guided curriculum with concept notes, code examples, exercises, self-checks, progress tracking and portfolio project guidance. Code examples are educational and are not executed in the browser. Automated quizzes, AI tutoring and email/SMS delivery are not implemented yet. This starter stores the short-lived bearer token in browser local storage. Before production, use HTTPS, add rate limiting and account/contact verification, and move authentication to secure, HttpOnly cookies. Protect the Atlas account with least-privilege access and configure backups.

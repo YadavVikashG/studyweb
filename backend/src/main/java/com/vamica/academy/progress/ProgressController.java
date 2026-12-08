@@ -14,7 +14,19 @@ import java.util.Set;
 public class ProgressController {
     private static final Set<String> LESSON_IDS = Set.of(
             "java-basics", "java-control-flow", "java-methods", "java-arrays",
-            "java-oop", "html-css", "javascript", "react-basics", "sql-basics", "spring-rest");
+            "java-oop", "java-exceptions", "java-collections", "java-review",
+            "html-css", "css-foundations", "responsive-tailwind", "javascript",
+            "javascript-data", "dom-events", "async-fetch", "react-basics",
+            "react-components", "react-hooks", "react-router-forms", "react-api", "frontend-project",
+            "sql-basics", "sql-crud", "sql-joins", "sql-aggregation", "postgres-indexes", "database-design",
+            "java-advanced", "maven-spring", "spring-boot", "spring-rest", "spring-layers",
+            "spring-jpa", "spring-crud", "spring-security", "validation-errors", "backend-project",
+            "complexity", "dsa-array-string", "search-sort", "linked-lists", "stacks-queues",
+            "hashmap-recursion", "trees-graphs", "testing-git-solid",
+            "project-planning", "employee-management", "employee-ui", "employee-api", "persistence",
+            "auth-roles", "inventory-project", "manufacturing-project", "testing-deploy",
+            "resume-portfolio", "java-spring-interview", "frontend-sql-interview",
+            "dsa-assessment", "hr-communication", "final-mock");
     private final ProgressRepository progressRepository;
 
     public ProgressController(ProgressRepository progressRepository) {
