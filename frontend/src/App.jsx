@@ -226,7 +226,7 @@ function Dashboard({ user, token, onSignOut, onNavigate, theme, onToggleTheme })
   const nextLesson = LESSONS.find((lesson) => !completed.includes(lesson.id)) || LESSONS[LESSONS.length - 1];
   const firstName = useMemo(() => user.email.split("@")[0].split(/[._-]/)[0], [user.email]);
   const activeLesson = LESSONS.find((lesson) => lesson.id === activeLessonId);
-  const sectionName = { home: "Overview", roadmap: "60-day roadmap", math: "Math tricks", projects: "Portfolio projects", interviews: "Interview preparation", profile: "My profile", settings: "Settings" }[section];
+  const sectionName = { home: "Overview", roadmap: "60-day roadmap", math: "Math tricks", projects: "Portfolio projects", interviews: "Interview preparation", communication: "Communication practice", profile: "My profile", settings: "Settings" }[section];
 
   useEffect(() => {
     api("/api/progress", { token })
@@ -274,6 +274,7 @@ function Dashboard({ user, token, onSignOut, onNavigate, theme, onToggleTheme })
       <button className={`side-link ${section === "math" ? "active" : ""}`} onClick={() => openSection("math")}><Icon name="target" /> Math tricks</button>
       <button className={`side-link ${section === "projects" ? "active" : ""}`} onClick={() => openSection("projects")}><Icon name="projects" /> Portfolio projects</button>
       <button className={`side-link ${section === "interviews" ? "active" : ""}`} onClick={() => openSection("interviews")}><Icon name="spark" /> Interview prep</button>
+      <button className={`side-link ${section === "communication" ? "active" : ""}`} onClick={() => openSection("communication")}><Icon name="spark" /> Speak & communicate</button>
       <div className="nav-label nav-label-spaced">YOUR ACCOUNT</div>
       <button className={`side-link ${section === "profile" ? "active" : ""}`} onClick={() => openSection("profile")}><Icon name="user" /> My profile</button>
       <button className={`side-link ${section === "settings" ? "active" : ""}`} onClick={() => openSection("settings")}><Icon name="settings" /> Settings</button>
@@ -312,7 +313,7 @@ function Dashboard({ user, token, onSignOut, onNavigate, theme, onToggleTheme })
           completed={completed}
           streak={streak}
           goalHours={goalHours}
-        /> : section === "math" ? <MathTricksPage /> : <CurriculumPage
+        /> : section === "math" ? <MathTricksPage /> : section === "communication" ? <CommunicationPracticePage /> : <CurriculumPage
           section={section}
           completed={completed}
           onSelect={openLesson}
@@ -462,6 +463,131 @@ function MathTricksPage() {
       <div className="math-practice"><span>YOUR TURN</span><strong>{trick.practice}</strong><details><summary>Show the answer</summary><p>{trick.answer}</p></details></div>
     </article>)}</div>
     <footer className="math-footer">A good trick should make the steps clearer. Practice slowly first; speed comes later.</footer>
+  </section>;
+}
+
+const COMMUNICATION_SCENARIOS = [
+  {
+    id: "start",
+    label: "Start speaking",
+    intro: "You do not need perfect English to begin. A greeting, a little context, and one simple question are enough.",
+    scenes: [
+      { title: "Introduce yourself", setting: "Meeting someone new", goal: "Say your name and give the other person an easy question to answer.", lines: [{ speaker: "You", text: "Hi, I'm [your name]. It's nice to meet you." }, { speaker: "Other person", text: "Nice to meet you too. What do you do?" }, { speaker: "You", text: "I work in manufacturing, and I'm learning software development. How about you?" }], practice: "Say it again with your name and your real job or goal." },
+      { title: "Start a friendly chat", setting: "Before a class or meeting", goal: "Begin with a simple question about the shared situation.", lines: [{ speaker: "You", text: "Hi! Is this your first time at this class?" }, { speaker: "Other person", text: "Yes, it is. I'm a little nervous." }, { speaker: "You", text: "I understand. I'm new too. What are you hoping to learn?" }], practice: "Change the last question to one that fits where you are." },
+      { title: "Join a conversation politely", setting: "A group conversation", goal: "Check that it is okay to join, then listen and ask one follow-up question.", lines: [{ speaker: "You", text: "Excuse me, may I join you?" }, { speaker: "Other person", text: "Of course. We were talking about our weekend." }, { speaker: "You", text: "That sounds nice. What did you enjoy most?" }], practice: "Try a follow-up that starts with 'What', 'Where', or 'How'." },
+    ],
+  },
+  {
+    id: "office",
+    label: "At work",
+    intro: "Short, clear updates help coworkers know what you need and what you are doing next.",
+    scenes: [
+      { title: "Greet a coworker", setting: "Arriving at work", goal: "Use a friendly greeting and give the other person time to respond.", lines: [{ speaker: "You", text: "Good morning! How are you today?" }, { speaker: "Coworker", text: "I'm doing well, thanks. How about you?" }, { speaker: "You", text: "I'm good, thank you. I hope your day goes well." }], practice: "Say the conversation with a relaxed voice. A short greeting is enough." },
+      { title: "Ask a coworker for help", setting: "When a task is unclear", goal: "Name the task and ask for one specific kind of help.", lines: [{ speaker: "You", text: "Hi, could you help me understand this task?" }, { speaker: "Coworker", text: "Sure. Which part is unclear?" }, { speaker: "You", text: "Could you show me one example of how you would do it?" }, { speaker: "Coworker", text: "Of course. Let's look at it together." }], practice: "Replace 'this task' with a real task you need help with." },
+      { title: "Give a clear work update", setting: "Daily check-in", goal: "Say what is done, what comes next, and whether you are blocked.", lines: [{ speaker: "You", text: "Quick update: I finished [task]. Next, I'll work on [next task]." }, { speaker: "Coworker", text: "Is anything blocking you?" }, { speaker: "You", text: "I need [information or help] before I can continue. Could you help me with that?" }], practice: "Fill in the brackets using a real or pretend practice task." },
+      { title: "Confirm instructions", setting: "After receiving a new request", goal: "Repeat the important detail so you can catch a misunderstanding early.", lines: [{ speaker: "You", text: "Let me make sure I understood. You need the report by 3 p.m., right?" }, { speaker: "Coworker", text: "Yes, that's right." }, { speaker: "You", text: "Thanks for confirming. I'll send it before then." }], practice: "Practise confirming a task, deadline, or next step." },
+    ],
+  },
+  {
+    id: "home",
+    label: "At home",
+    intro: "Everyday conversations are good practice: listen, answer simply, and ask a kind question back.",
+    scenes: [
+      { title: "Ask about someone's day", setting: "Talking with family", goal: "Show interest and give the other person room to share.", lines: [{ speaker: "You", text: "Hi! How was your day?" }, { speaker: "Family member", text: "It was busy, but everything went well." }, { speaker: "You", text: "I'm glad. What was the best part?" }], practice: "Try this with a family member or practise both parts aloud." },
+      { title: "Ask for help at home", setting: "Sharing a household task", goal: "Make a polite, specific request.", lines: [{ speaker: "You", text: "Could you help me with the dishes after dinner?" }, { speaker: "Family member", text: "Sure. I can help in about ten minutes." }, { speaker: "You", text: "Thank you. That would be a big help." }], practice: "Change the request to something you genuinely need help with." },
+      { title: "Apologize and fix a mix-up", setting: "When you make a small mistake", goal: "Take responsibility and say what you will do next.", lines: [{ speaker: "You", text: "I'm sorry. I misunderstood what you asked me to do." }, { speaker: "Family member", text: "That's okay. I meant the blue bag." }, { speaker: "You", text: "Thanks for explaining. I'll get the blue bag now." }], practice: "Practise the apology calmly; you do not need a long explanation." },
+    ],
+  },
+  {
+    id: "travel",
+    label: "Train & travel",
+    intro: "When asking for directions, say where you need to go and ask one clear question. If you are unsure, ask station staff.",
+    scenes: [
+      { title: "Find the right platform", setting: "At a train station", goal: "Ask staff to confirm your platform and train.", lines: [{ speaker: "You", text: "Excuse me, could you tell me which platform the train to [place] leaves from?" }, { speaker: "Station staff", text: "It leaves from platform 2." }, { speaker: "You", text: "Thank you. Is this the next train to [place]?" }, { speaker: "Station staff", text: "Yes, it is." }], practice: "Replace [place] with a destination you know." },
+      { title: "Ask a stranger for directions", setting: "In a public place", goal: "Open politely, ask for a direction, and thank the person.", lines: [{ speaker: "You", text: "Excuse me, I'm trying to find the bus stop. Could you point me in the right direction?" }, { speaker: "Stranger", text: "Go straight and turn left at the crossing." }, { speaker: "You", text: "Go straight, then turn left. Is that right?" }, { speaker: "Stranger", text: "Yes, that's right." }, { speaker: "You", text: "Thank you for your help." }], practice: "Swap 'the bus stop' for a place you might need to find." },
+      { title: "Check if a seat is free", setting: "On a train or bus", goal: "Ask before sitting and respond politely either way.", lines: [{ speaker: "You", text: "Excuse me, is anyone sitting here?" }, { speaker: "Passenger", text: "No, the seat is free." }, { speaker: "You", text: "Thank you. I'll sit here." }], practice: "Also practise the response: 'No problem. I'll find another seat. Thank you.'" },
+      { title: "Ask for help when you feel lost", setting: "In a station or busy place", goal: "Ask an appropriate staff member for help and share only the details needed.", lines: [{ speaker: "You", text: "Hello, I think I'm in the wrong place. Could you help me find the main entrance?" }, { speaker: "Staff member", text: "Certainly. Follow the signs to your right." }, { speaker: "You", text: "Thank you. I'll follow those signs." }], practice: "In an unfamiliar place, look for staff or an information desk when possible." },
+    ],
+  },
+  {
+    id: "interview",
+    label: "Interview practice",
+    intro: "Speak honestly and clearly. These are sample sentence patterns—replace the details with your real experience and skills.",
+    scenes: [
+      { title: "Answer: “Tell me about yourself”", setting: "The opening interview question", goal: "Connect your background, current learning, and the role you want.", lines: [{ speaker: "Interviewer", text: "Could you tell me about yourself?" }, { speaker: "You", text: "I have a B.Sc. in Computer Science and experience in manufacturing. That experience taught me to follow processes, notice quality issues, and work with a team." }, { speaker: "You", text: "I'm now building my software skills in Java and SQL through study and projects. I'm looking for a junior role where I can keep learning and contribute." }], practice: "Keep it to about 30–45 seconds. Only mention tools and experience you can discuss honestly." },
+      { title: "Explain your career change", setting: "Why are you moving into IT?", goal: "Show how your past experience connects to your new direction.", lines: [{ speaker: "Interviewer", text: "Why do you want to move from manufacturing into IT?" }, { speaker: "You", text: "My manufacturing experience helped me understand real processes and the importance of quality. My Computer Science degree gave me a foundation in technology." }, { speaker: "You", text: "I enjoy solving problems, so I'm developing my programming skills and building projects. I want to bring both my work experience and new technical skills into an IT role." }], practice: "Add one true example of a process or problem you understand from manufacturing." },
+      { title: "Answer a challenge question with STAR", setting: "A behavioral interview question", goal: "Tell a true story in four parts: Situation, Task, Action, and Result.", lines: [{ speaker: "Interviewer", text: "Tell me about a challenge you handled." }, { speaker: "You", text: "Situation: At work, [describe a real problem]. Task: I needed to [explain your responsibility]." }, { speaker: "You", text: "Action: I [explain the steps you personally took]. Result: [share the real outcome or what you learned]." }], practice: "Fill every bracket with a real story. Do not invent numbers, achievements, or responsibilities." },
+      { title: "Respond when you do not know", setting: "A technical question you have not studied yet", goal: "Be honest, explain your thinking, and show how you would learn.", lines: [{ speaker: "Interviewer", text: "Have you used [technology] before?" }, { speaker: "You", text: "I haven't used it yet, so I don't want to overstate my experience." }, { speaker: "You", text: "I would start by understanding the requirement, checking the official documentation, and trying a small example. Could I explain how I would approach it?" }], practice: "Say this calmly. Being honest is better than pretending to know something." },
+      { title: "Ask a question and close", setting: "At the end of an interview", goal: "Show interest and end the conversation politely.", lines: [{ speaker: "Interviewer", text: "Do you have any questions for me?" }, { speaker: "You", text: "Yes, please. What would success look like for someone in this role during the first three months?" }, { speaker: "Interviewer", text: "They should learn the team's process and contribute to a small project." }, { speaker: "You", text: "Thank you. That helps me understand the role. I appreciate your time today." }], practice: "Prepare one question about the team, learning, or the work—not only salary." },
+    ],
+  },
+];
+
+const DAILY_COMMUNICATION_PHRASES = [
+  "Hi, do you have a moment?",
+  "Could you please help me with this?",
+  "Sorry, I didn't catch that. Could you say it again slowly?",
+  "Let me make sure I understood.",
+  "Could you show me one example?",
+  "Thank you, that was helpful.",
+  "I'll take care of it and update you.",
+  "It was nice talking with you. Have a good day!",
+];
+
+function CommunicationPracticePage() {
+  const [activeGroupId, setActiveGroupId] = useState("start");
+  const activeGroup = COMMUNICATION_SCENARIOS.find((group) => group.id === activeGroupId);
+  const scenarioCount = COMMUNICATION_SCENARIOS.reduce((total, group) => total + group.scenes.length, 0);
+
+  return <section className="communication-page">
+    <header className="communication-hero">
+      <div className="communication-hero-orb" aria-hidden="true">Hello<br />How can I help?</div>
+      <span className="section-kicker">SPEAKING & INTERVIEW PRACTICE</span>
+      <h1>Find the words. Say them with confidence.</h1>
+      <p>Practise simple, useful conversations for interviews, work, home, and travel. Start small—clear communication matters more than perfect English.</p>
+      <div className="communication-hero-stats"><span><strong>{scenarioCount}</strong> conversations</span><span><strong>{DAILY_COMMUNICATION_PHRASES.length}</strong> daily phrases</span></div>
+    </header>
+
+    <section className="speaking-starter">
+      <div className="communication-section-heading"><span className="section-kicker">WHEN YOU DON'T KNOW WHAT TO SAY</span><h2>Start with three small steps</h2><p>You can use this pattern with a coworker, a new person, or someone you need help from.</p></div>
+      <div className="speaking-starter-steps">
+        <article><span>01</span><strong>Greet</strong><p>“Hello” or “Excuse me”</p></article>
+        <article><span>02</span><strong>Give a little context</strong><p>“I'm new here” or “I'm looking for platform 2”</p></article>
+        <article><span>03</span><strong>Ask one clear question</strong><p>“Could you please help me?”</p></article>
+      </div>
+      <div className="speaking-starter-example"><span>PUT IT TOGETHER</span><p>“Excuse me. I'm trying to find platform 2. Could you point me in the right direction?”</p></div>
+    </section>
+
+    <section className="star-framework">
+      <div className="communication-section-heading"><span className="section-kicker">FOR INTERVIEW STORIES</span><h2>Use STAR to organize your answer</h2><p>Keep your example true and focus especially on what you did.</p></div>
+      <div className="star-steps">{[["S", "Situation", "What was happening?"], ["T", "Task", "What needed to be done?"], ["A", "Action", "What did you personally do?"], ["R", "Result", "What happened or what did you learn?"]].map(([letter, title, prompt]) => <article key={letter}><span>{letter}</span><div><strong>{title}</strong><small>{prompt}</small></div></article>)}</div>
+    </section>
+
+    <section className="daily-phrase-section">
+      <div className="communication-section-heading"><span className="section-kicker">SAY A FEW EVERY DAY</span><h2>Useful sentences for anywhere</h2><p>Read these aloud. Practise them at home, at work, on the train, or before an interview.</p></div>
+      <div className="daily-phrase-list">{DAILY_COMMUNICATION_PHRASES.map((phrase, index) => <div key={phrase}><span>{String(index + 1).padStart(2, "0")}</span><p>{phrase}</p></div>)}</div>
+    </section>
+
+    <section className="conversation-practice">
+      <div className="communication-section-heading"><span className="section-kicker">PRACTISE REAL SCENARIOS</span><h2>Choose a situation</h2><p>Read both parts, then say your lines aloud. Change the details so they are true for you.</p></div>
+      <nav className="conversation-tabs" aria-label="Choose a conversation situation">
+        {COMMUNICATION_SCENARIOS.map((group) => <button key={group.id} type="button" className={activeGroupId === group.id ? "active" : ""} aria-pressed={activeGroupId === group.id} onClick={() => setActiveGroupId(group.id)}>{group.label}<small>{group.scenes.length}</small></button>)}
+      </nav>
+      <div className="conversation-group-intro">{activeGroup.intro}</div>
+      <div className="conversation-grid">{activeGroup.scenes.map((scene, index) => <article className="conversation-card" key={scene.title}>
+        <div className="conversation-card-top"><span>SCENARIO {String(index + 1).padStart(2, "0")}</span><span>{scene.setting}</span></div>
+        <h3>{scene.title}</h3>
+        <p className="conversation-goal"><strong>Goal:</strong> {scene.goal}</p>
+        <div className="conversation-dialogue">{scene.lines.map((line, lineIndex) => <div className={`dialogue-line ${line.speaker === "You" ? "your-line" : ""}`} key={`${line.speaker}-${lineIndex}`}><strong>{line.speaker}</strong><p>{line.text}</p></div>)}</div>
+        <div className="conversation-coach"><strong>Practise it</strong><p>{scene.practice}</p></div>
+      </article>)}</div>
+    </section>
+
+    <section className="daily-speaking-routine">
+      <div><span className="section-kicker">A SIMPLE DAILY ROUTINE</span><h2>Practise for 10 minutes</h2><p>Small daily practice helps words feel more familiar. You do not need to memorize every sentence.</p></div>
+      <ol><li>Choose one conversation and read it slowly.</li><li>Read it again, then cover the text and try your part.</li><li>Record yourself or practise with someone you trust.</li><li>Use one new sentence in a real conversation when it feels appropriate.</li></ol>
+    </section>
+    <footer className="communication-footer">These examples are practice tools, not guaranteed interview answers. Be respectful, listen carefully, and always describe your real experience honestly.</footer>
   </section>;
 }
 
