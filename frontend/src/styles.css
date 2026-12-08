@@ -600,3 +600,34 @@ html[data-theme="dark"] .lesson-toolbar-nav:hover:not(:disabled){border-color:#6
 html[data-theme="dark"] .lesson-toolbar-nav strong{color:#e1e5ef}
 html[data-theme="dark"] .lesson-nav-arrow{background:#302b4d;color:#c4b8ff}
 @media(max-width:680px){.lesson-toolbar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px}.lesson-toolbar-nav{gap:5px;max-width:100%;min-height:40px;padding:5px}.lesson-toolbar-nav small{font-size:6px}.lesson-toolbar-nav strong{max-width:69px;font-size:8px}.lesson-nav-arrow{flex-basis:22px;height:22px;font-size:12px}.lesson-position{font-size:8px}.lesson-position i{padding:0 3px}}
+
+/* Cohesive visual polish across the academy */
+.app-shell{background:radial-gradient(ellipse at 92% 8%,#ece9ff 0,transparent 30%),#f5f6fa}
+.learning-hero{background:linear-gradient(112deg,#211b47 0%,#443488 55%,#765be0 100%);box-shadow:0 22px 48px #30235b2b}
+.learning-hero:after{position:absolute;content:"";width:380px;height:380px;right:5%;top:50%;border-radius:50%;background:radial-gradient(circle,#b8a5ff35,transparent 68%);transform:translateY(-50%);pointer-events:none}
+.hero-visual{z-index:1}
+.learning-stat,.phase-card,.curriculum-phase,.lesson-article,.lesson-aside-card,.settings-card,.profile-card,.request-panel{box-shadow:0 8px 26px #252c420a;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.learning-stat:hover,.settings-card:hover,.profile-card:hover,.request-panel:hover{transform:translateY(-2px);box-shadow:0 14px 32px #252c4212}
+.phase-card{box-shadow:0 8px 22px #252c4209}
+.phase-card:hover{transform:translateY(-5px);box-shadow:0 17px 36px #30235b1b}
+.upcoming-list,.lesson-aside-card,.request-panel{border-radius:16px}
+.upcoming-item:hover{background:#f7f5ff}
+.curriculum-banner{background:linear-gradient(112deg,#eae6ff 0%,#f8f6ff 58%,#e9f2ff 100%);box-shadow:0 12px 30px #30235b0c}
+.curriculum-phase{box-shadow:0 5px 20px #252c4208}
+.curriculum-lesson{transition:background .16s ease,transform .16s ease}
+.curriculum-lesson:hover{background:#f8f7ff;transform:translateX(3px)}
+.lesson-article{box-shadow:0 12px 34px #252c4209}
+.lesson-objective{box-shadow:inset 3px 0 #9c89ef,0 6px 18px #3f31820a}
+.auth-aside{background:radial-gradient(ellipse at 18% 82%,#ded8ff 0,transparent 43%),linear-gradient(145deg,#f6f4ff,#eeebff)}
+.auth-card{padding:34px;border:1px solid #eeedf5;border-radius:20px;background:#ffffffd9;box-shadow:0 24px 70px #31265a0e;backdrop-filter:blur(12px)}
+.primary-button,.finish-button,.generated-link button{transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.primary-button:hover:not(:disabled),.finish-button:hover:not(:disabled),.generated-link button:hover{transform:translateY(-2px);box-shadow:0 10px 24px #5d4cb53b}
+.view-all-button:hover,.theme-toggle:hover,.secondary-button:hover{transform:translateY(-1px)}
+.theme-toggle,.view-all-button,.secondary-button{transition:transform .16s ease,border-color .16s ease,background .16s ease,color .16s ease}
+html[data-theme="dark"] .app-shell,html[data-theme="dark"] .main-content{background:radial-gradient(ellipse at 92% 8%,#25203c 0,transparent 31%),#101522}
+html[data-theme="dark"] .auth-aside{background:radial-gradient(ellipse at 18% 82%,#343050 0,transparent 43%),linear-gradient(145deg,#242039,#28284b)}
+html[data-theme="dark"] .auth-card{border-color:#30384a;background:#191f2ee8;box-shadow:0 24px 70px #0002}
+html[data-theme="dark"] .curriculum-lesson:hover{background:#20273a}
+html[data-theme="dark"] .upcoming-item:hover{background:#20233a}
+@media(max-width:680px){.auth-card{padding:27px 22px;border-radius:16px}.learning-hero:after{right:-35%;opacity:.65}.app-shell{background:#f5f6fa}}
+@media(prefers-reduced-motion:reduce){.learning-stat,.phase-card,.curriculum-lesson,.primary-button,.finish-button{transition:none}}
