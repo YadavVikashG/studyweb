@@ -22,20 +22,16 @@ The admin must independently verify a learner's identity, then copy the generate
 ## Configure MongoDB and the API
 
 1. In MongoDB Atlas, create a database and user, and allow-list the IP address that will run the backend.
-2. Copy `backend/.env.example` to a secure local environment file or export its values in your terminal. Replace the MongoDB URI, admin credentials, and JWT secret. Do not commit credentials.
-3. Set `MONGODB_URI` to the Atlas connection string. Set `JWT_SECRET` to a random secret of at least 32 bytes. `ADMIN_EMAIL` and `ADMIN_PASSWORD` create the initial admin account on first startup; the admin password must be at least 12 characters.
-4. Start the API:
+2. Copy `backend/.env.example` to `backend/.env`. Replace the MongoDB URI, admin credentials, and JWT secret. Keep values unquoted and do not commit this file; it is ignored by Git.
+3. Set `MONGODB_URI` to the Atlas connection string and `JWT_SECRET` to a random secret of at least 32 bytes. `ADMIN_EMAIL` and `ADMIN_PASSWORD` create the initial admin account on first startup; the admin password must be at least 12 characters.
+4. Start the API from the `backend` directory:
 
    ```sh
    cd backend
-   export MONGODB_URI='mongodb+srv://...'
-   export JWT_SECRET='use-a-unique-random-secret-at-least-32-bytes'
-   export ADMIN_EMAIL='admin@example.com'
-   export ADMIN_PASSWORD='use-a-unique-password-with-12-or-more-characters'
    mvn spring-boot:run
    ```
 
-`MONGODB_URI` and `JWT_SECRET` are required. The API listens on port 8080 by default. Configure `FRONTEND_URL` if the frontend is hosted on another origin. To generate a random local JWT secret, use `openssl rand -base64 48`.
+The backend loads `backend/.env` automatically when started from that directory. `MONGODB_URI` and `JWT_SECRET` are required. The API listens on port 8080 by default. Configure `FRONTEND_URL` if the frontend is hosted on another origin. To generate a random local JWT secret, use `openssl rand -base64 48`.
 
 ## Start the frontend
 
