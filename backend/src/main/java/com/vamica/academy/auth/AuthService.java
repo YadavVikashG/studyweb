@@ -29,6 +29,7 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Locale;
+import java.util.Objects;
 
 @Service
 public class AuthService {
@@ -91,10 +92,16 @@ public class AuthService {
         byte[] randomToken = new byte[32];
         secureRandom.nextBytes(randomToken);
         String rawToken = Base64.getUrlEncoder().withoutPadding().encodeToString(randomToken);
-        mongoTemplate.updateMulti(
-                Query.query(Criteria.where("requestId").is(request.getId()).and("used").is(false)),
-                new Update().set("used", true),
-                PasswordResetToken.class);
+        var requestIds = requests.findByUserId(request.getUserId()).stream()
+                .map(PasswordResetRequest::getId)
+                .filter(Objects::nonNull)
+                .toList();
+        if (!requestIds.isEmpty()) {
+            mongoTemplate.updateMulti(
+                    Query.query(Criteria.where("requestId").in(requestIds).and("used").is(false)),
+                    new Update().set("used", true),
+                    PasswordResetToken.class);
+        }
         tokens.save(new PasswordResetToken(sha256(rawToken), request.getId(),
                 Instant.now().plusSeconds(resetExpirationMinutes * 60), false));
         request.setStatus("LINK_GENERATED");

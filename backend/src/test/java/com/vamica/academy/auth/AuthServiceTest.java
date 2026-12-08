@@ -76,4 +76,22 @@ class AuthServiceTest {
         verify(mongoTemplate).findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class),
                 eq(PasswordResetToken.class));
     }
+
+    @Test
+    void createResetLinkInvalidatesEarlierLinksForTheSameUser() {
+        PasswordResetRequest earlierRequest = new PasswordResetRequest(
+                "user-1", "learner@example.com", null, Instant.now(), "LINK_GENERATED");
+        PasswordResetRequest currentRequest = new PasswordResetRequest(
+                "user-1", "learner@example.com", null, Instant.now(), "PENDING");
+        org.springframework.test.util.ReflectionTestUtils.setField(earlierRequest, "id", "request-1");
+        org.springframework.test.util.ReflectionTestUtils.setField(currentRequest, "id", "request-2");
+        when(requests.findByUserId("user-1")).thenReturn(java.util.List.of(earlierRequest, currentRequest));
+
+        String resetUrl = authService.createResetLink(currentRequest);
+
+        assertTrue(resetUrl.startsWith("http://localhost:5173/reset-password?token="));
+        assertEquals("LINK_GENERATED", currentRequest.getStatus());
+        verify(mongoTemplate).updateMulti(any(Query.class), any(Update.class), eq(PasswordResetToken.class));
+        verify(tokens).save(any(PasswordResetToken.class));
+    }
 }

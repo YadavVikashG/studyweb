@@ -6,4 +6,5 @@ import java.util.List;
 
 public interface PasswordResetRequestRepository extends MongoRepository<PasswordResetRequest, String> {
     List<PasswordResetRequest> findTop50ByOrderByCreatedAtDesc();
+    List<PasswordResetRequest> findByUserId(String userId);
 }

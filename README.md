@@ -7,7 +7,7 @@ A starter learning dashboard for the 60-day IT career program. The React app inc
 - Register and sign in with email/password; registration can also save a phone number.
 - Track lesson completion and study streak separately for each signed-in user in MongoDB.
 - Request password recovery using the account's registered email address or phone number.
-- Admin-only recovery queue. An admin can generate a random, single-use link that expires after 30 minutes by default.
+- Admin-only learner directory and recovery queue. After verifying identity, an admin can generate a random, single-use reset link for a learner; links expire after 30 minutes by default.
 - Passwords are BCrypt-hashed. Reset tokens are stored as SHA-256 hashes, not as usable links.
 - Reset requests use a generic response so the login page does not reveal whether an account exists.
 
@@ -96,6 +96,8 @@ The URLs below are examples; replace them with the domains shown in your own Rai
 | POST | `/api/auth/reset-password` | Public; requires a valid, unused link |
 | GET | `/api/progress` | Signed-in user |
 | POST | `/api/progress/{lessonId}/complete` | Signed-in user |
+| GET | `/api/admin/users` | Admin; lists learner email addresses |
+| POST | `/api/admin/users/{id}/reset-link` | Admin; creates a one-time learner reset link |
 | GET | `/api/admin/password-reset-requests` | Admin |
 | POST | `/api/admin/password-reset-requests/{id}/link` | Admin |
 

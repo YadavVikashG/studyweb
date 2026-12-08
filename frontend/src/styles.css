@@ -631,3 +631,4 @@ html[data-theme="dark"] .curriculum-lesson:hover{background:#20273a}
 html[data-theme="dark"] .upcoming-item:hover{background:#20233a}
 @media(max-width:680px){.auth-card{padding:27px 22px;border-radius:16px}.learning-hero:after{right:-35%;opacity:.65}.app-shell{background:#f5f6fa}}
 @media(prefers-reduced-motion:reduce){.learning-stat,.phase-card,.curriculum-lesson,.primary-button,.finish-button{transition:none}}
+.admin-content .request-panel+.request-panel{margin-top:16px}

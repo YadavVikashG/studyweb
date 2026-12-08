@@ -525,29 +525,40 @@ function LessonExperience({ lesson, completed, onBack, onComplete, onSelect }) {
 
 function AdminPanel({ token, user, onSignOut, onNavigate, theme, onToggleTheme }) {
   const [requests, setRequests] = useState([]);
+  const [learners, setLearners] = useState([]);
   const [links, setLinks] = useState({});
   const [error, setError] = useState("");
   const [copied, setCopied] = useState("");
   const [loadingId, setLoadingId] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  async function loadRequests() {
+  async function loadAdminData() {
+    setLoading(true);
     try {
-      setRequests(await api("/api/admin/password-reset-requests", { token }));
+      const [requestData, learnerData] = await Promise.all([
+        api("/api/admin/password-reset-requests", { token }),
+        api("/api/admin/users", { token }),
+      ]);
+      setRequests(requestData);
+      setLearners(learnerData);
       setError("");
     } catch (requestError) {
       setError(requestError.message);
+    } finally {
+      setLoading(false);
     }
   }
 
-  useEffect(() => { loadRequests(); }, [token]);
+  useEffect(() => { loadAdminData(); }, [token]);
 
-  async function generateLink(id) {
-    setLoadingId(id);
+  async function generateRequestLink(id) {
+    const key = `request-${id}`;
+    setLoadingId(key);
     setError("");
     try {
       const data = await api(`/api/admin/password-reset-requests/${id}/link`, { method: "POST", token });
-      setLinks((current) => ({ ...current, [id]: data.resetUrl }));
-      await loadRequests();
+      setLinks((current) => ({ ...current, [key]: data.resetUrl }));
+      await loadAdminData();
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -555,10 +566,26 @@ function AdminPanel({ token, user, onSignOut, onNavigate, theme, onToggleTheme }
     }
   }
 
-  async function copyLink(id, link) {
+  async function generateLearnerLink(learner) {
+    if (!window.confirm(`Have you independently verified ${learner.email}'s identity? A one-time reset link will be created for this account.`)) return;
+    const key = `learner-${learner.id}`;
+    setLoadingId(key);
+    setError("");
+    try {
+      const data = await api(`/api/admin/users/${encodeURIComponent(learner.id)}/reset-link`, { method: "POST", token });
+      setLinks((current) => ({ ...current, [key]: data.resetUrl }));
+      await loadAdminData();
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setLoadingId("");
+    }
+  }
+
+  async function copyLink(key, link) {
     try {
       await navigator.clipboard.writeText(link);
-      setCopied(id);
+      setCopied(key);
       window.setTimeout(() => setCopied(""), 1800);
     } catch {
       setError("Could not copy the link. Select and copy it manually.");
@@ -568,13 +595,24 @@ function AdminPanel({ token, user, onSignOut, onNavigate, theme, onToggleTheme }
   return <div className="app-shell">
     <aside className="sidebar"><Brand /><div className="nav-label">ADMINISTRATION</div><button className="side-link active"><Icon name="settings" /> Admin panel</button><button className="side-link" onClick={() => onNavigate("dashboard")}><Icon name="home" /> Student dashboard</button><button className="side-link" onClick={onSignOut}><Icon name="logout" /> Sign out</button><div className="sidebar-bottom"><div className="support-icon">!</div><strong>Verify before sharing</strong><p>Confirm the student's identity through a trusted channel before sending a reset link.</p></div></aside>
     <main className="main-content"><header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>Admin panel</strong></div><div className="topbar-actions"><ThemeToggle theme={theme} onToggleTheme={onToggleTheme} /><ProfileMenu firstName={user.email.split("@")[0]} email={user.email} role={user.role} onSignOut={onSignOut} /></div></header>
-      <div className="page-content admin-content"><div className="welcome-row"><div><div className="eyebrow">ACCOUNT SUPPORT</div><h1>Password recovery requests</h1><p className="muted">Review requests and issue a one-time link only after verifying the person.</p></div><button className="secondary-button" onClick={loadRequests}>↻ Refresh</button></div>
-        <div className="admin-warning"><span>ⓘ</span><div><strong>Manually send links by email or SMS</strong><p>Copy the one-time link and send it to the account holder by email or SMS after independently verifying their identity. Links expire in 30 minutes. Never ask a user for their password.</p></div></div>
+      <div className="page-content admin-content"><div className="welcome-row"><div><div className="eyebrow">ACCOUNT SUPPORT</div><h1>Password recovery</h1><p className="muted">Find a learner account or review a submitted recovery request.</p></div><button className="secondary-button" onClick={loadAdminData} disabled={loading}>↻ {loading ? "Loading…" : "Refresh"}</button></div>
+        <div className="admin-warning"><span>ⓘ</span><div><strong>Verify identity before issuing a reset link</strong><p>Links are one-time and expire in 30 minutes. Copy the link and send it manually by email or SMS only after verifying the learner through a trusted channel. No message is sent automatically.</p></div></div>
         {error && <div className="notice error-notice" role="alert">{error}</div>}
-        <section className="request-panel"><div className="request-panel-head"><div><h2>Recent requests</h2><p>Requests are private to administrators. The learner's password is never shown.</p></div><span className="request-count">{requests.length} shown</span></div>
-          {!requests.length ? <div className="empty-state"><div>✉</div><strong>No recovery requests yet</strong><p>New requests will appear here.</p></div> : <div className="request-list">{requests.map((request) => <article className="request-row" key={request.id}><div className="request-avatar">{request.email.slice(0, 1).toUpperCase()}</div><div className="request-person"><strong>{request.email}</strong><span>{request.phone || "No phone on file"} · {new Date(request.createdAt).toLocaleString()}</span></div><span className={`request-status ${request.status.toLowerCase()}`}>{request.status.replace("_", " ")}</span>{request.status === "COMPLETED" ? <span className="completed-pill">Resolved</span> : <button className="complete-button" disabled={loadingId === request.id} onClick={() => generateLink(request.id)}>{loadingId === request.id ? "Creating…" : "Generate link"} <span>→</span></button>}
-            {links[request.id] && <div className="generated-link"><span>{links[request.id]}</span><button onClick={() => copyLink(request.id, links[request.id])}>{copied === request.id ? "Copied ✓" : "Copy link"}</button></div>}
-          </article>)}</div>}
+        <section className="request-panel"><div className="request-panel-head"><div><h2>Learner accounts</h2><p>All registered learner email addresses. Only administrators can view this list.</p></div><span className="request-count">{learners.length} users</span></div>
+          {!learners.length ? <div className="empty-state"><div><Icon name="user" /></div><strong>{loading ? "Loading learner accounts…" : "No learner accounts yet"}</strong><p>{loading ? "Accounts will appear here when loaded." : "Registered users will appear here."}</p></div> : <div className="request-list">{learners.map((learner) => {
+            const key = `learner-${learner.id}`;
+            return <article className="request-row" key={learner.id}><div className="request-avatar">{learner.email.slice(0, 1).toUpperCase()}</div><div className="request-person"><strong>{learner.email}</strong><span>Learner account</span></div><button className="complete-button" disabled={loadingId === key} onClick={() => generateLearnerLink(learner)}>{loadingId === key ? "Creating…" : "Generate reset link"} <span>→</span></button>
+              {links[key] && <div className="generated-link"><span>{links[key]}</span><button onClick={() => copyLink(key, links[key])}>{copied === key ? "Copied ✓" : "Copy link"}</button></div>}
+            </article>;
+          })}</div>}
+        </section>
+        <section className="request-panel"><div className="request-panel-head"><div><h2>Recent recovery requests</h2><p>Requests are private to administrators. Learner passwords are never shown.</p></div><span className="request-count">{requests.length} shown</span></div>
+          {!requests.length ? <div className="empty-state"><div>✉</div><strong>No recovery requests yet</strong><p>New requests will appear here.</p></div> : <div className="request-list">{requests.map((request) => {
+            const key = `request-${request.id}`;
+            return <article className="request-row" key={request.id}><div className="request-avatar">{request.email.slice(0, 1).toUpperCase()}</div><div className="request-person"><strong>{request.email}</strong><span>{request.phone || "No phone on file"} · {new Date(request.createdAt).toLocaleString()}</span></div><span className={`request-status ${request.status.toLowerCase()}`}>{request.status.replace("_", " ")}</span>{request.status === "COMPLETED" ? <span className="completed-pill">Resolved</span> : <button className="complete-button" disabled={loadingId === key} onClick={() => generateRequestLink(request.id)}>{loadingId === key ? "Creating…" : "Generate link"} <span>→</span></button>}
+              {links[key] && <div className="generated-link"><span>{links[key]}</span><button onClick={() => copyLink(key, links[key])}>{copied === key ? "Copied ✓" : "Copy link"}</button></div>}
+            </article>;
+          })}</div>}
         </section>
       </div>
     </main>
