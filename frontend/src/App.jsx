@@ -66,8 +66,31 @@ function App() {
 function ThemeToggle({ theme, onToggleTheme }) {
   const isDark = theme === "dark";
   return <button className="theme-toggle" type="button" onClick={onToggleTheme} aria-label={`Switch to ${isDark ? "light" : "dark"} mode`} title={`Switch to ${isDark ? "light" : "dark"} mode`}>
-    <span aria-hidden="true">{isDark ? "☼" : "☾"}</span><span className="theme-toggle-label">{isDark ? "Light mode" : "Dark mode"}</span>
+    <Icon name={isDark ? "sun" : "moon"} size={15} /><span className="theme-toggle-label">{isDark ? "Light mode" : "Dark mode"}</span>
   </button>;
+}
+
+const ICONS = {
+  home: <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
+  roadmap: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></>,
+  projects: <><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M3 10h18" /></>,
+  spark: <><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7z" /><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z" /></>,
+  user: <><circle cx="12" cy="8" r="3.5" /><path d="M5 21a7 7 0 0 1 14 0" /></>,
+  settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8z" /></>,
+  logout: <><path d="M10 17l5-5-5-5" /><path d="M15 12H3" /><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" /></>,
+  moon: <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z" />,
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></>,
+  arrow: <><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></>,
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+  book: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z" /><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20" /></>,
+  check: <path d="m5 12 4 4L19 6" />,
+  flame: <path d="M12 22a7 7 0 0 0 7-7c0-3.6-2.3-5.9-4-7-.2 2-1 3-2 3-1-4-3-7-6-9 0 4-1 6-2 8a7 7 0 0 0 7 12z" />,
+  layers: <><path d="m12 3 9 5-9 5-9-5z" /><path d="m3 12 9 5 9-5M3 16l9 5 9-5" /></>,
+  target: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" /><path d="M12 2v2m10 8h-2" /></>,
+};
+
+function Icon({ name, size = 16, className = "" }) {
+  return <svg className={`icon ${className}`} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[name]}</svg>;
 }
 
 function Brand({ compact = false }) {
@@ -246,16 +269,16 @@ function Dashboard({ user, token, onSignOut, onNavigate, theme, onToggleTheme })
     <aside className="sidebar">
       <Brand />
       <div className="nav-label">LEARNING</div>
-      <button className={`side-link ${section === "home" ? "active" : ""}`} onClick={() => openSection("home")}><span>⌂</span> Overview</button>
-      <button className={`side-link ${section === "roadmap" || section === "learn" ? "active" : ""}`} onClick={() => openSection("roadmap")}><span>▤</span> 60-day roadmap</button>
-      <button className={`side-link ${section === "projects" ? "active" : ""}`} onClick={() => openSection("projects")}><span>◫</span> Portfolio projects</button>
-      <button className={`side-link ${section === "interviews" ? "active" : ""}`} onClick={() => openSection("interviews")}><span>✦</span> Interview prep</button>
+      <button className={`side-link ${section === "home" ? "active" : ""}`} onClick={() => openSection("home")}><Icon name="home" /> Overview</button>
+      <button className={`side-link ${section === "roadmap" || section === "learn" ? "active" : ""}`} onClick={() => openSection("roadmap")}><Icon name="roadmap" /> 60-day roadmap</button>
+      <button className={`side-link ${section === "projects" ? "active" : ""}`} onClick={() => openSection("projects")}><Icon name="projects" /> Portfolio projects</button>
+      <button className={`side-link ${section === "interviews" ? "active" : ""}`} onClick={() => openSection("interviews")}><Icon name="spark" /> Interview prep</button>
       <div className="nav-label nav-label-spaced">YOUR ACCOUNT</div>
-      <button className={`side-link ${section === "profile" ? "active" : ""}`} onClick={() => openSection("profile")}><span>◉</span> My profile</button>
-      <button className={`side-link ${section === "settings" ? "active" : ""}`} onClick={() => openSection("settings")}><span>⚙</span> Settings</button>
-      {user.role === "ADMIN" && <button className="side-link" onClick={() => onNavigate("admin")}><span>⚙</span> Admin panel</button>}
-      <button className="side-link" onClick={onSignOut}><span>↪</span> Sign out</button>
-      <div className="sidebar-bottom"><div className="support-icon">✦</div><strong>Your experience is an advantage.</strong><p>Bring your manufacturing knowledge into every project you build.</p></div>
+      <button className={`side-link ${section === "profile" ? "active" : ""}`} onClick={() => openSection("profile")}><Icon name="user" /> My profile</button>
+      <button className={`side-link ${section === "settings" ? "active" : ""}`} onClick={() => openSection("settings")}><Icon name="settings" /> Settings</button>
+      {user.role === "ADMIN" && <button className="side-link" onClick={() => onNavigate("admin")}><Icon name="settings" /> Admin panel</button>}
+      <button className="side-link" onClick={onSignOut}><Icon name="logout" /> Sign out</button>
+      <div className="sidebar-bottom"><div className="support-icon"><Icon name="spark" size={14} /></div><strong>Your experience is an advantage.</strong><p>Bring your manufacturing knowledge into every project you build.</p></div>
     </aside>
     <main className="main-content">
       <header className="topbar"><div className="breadcrumb">Vamica Academy <span>/</span> <strong>{activeLesson ? `Day ${activeLesson.day}: ${activeLesson.title}` : sectionName}</strong></div><div className="topbar-actions"><ThemeToggle theme={theme} onToggleTheme={onToggleTheme} /><ProfileMenu firstName={firstName} email={user.email} role={user.role} onSignOut={onSignOut} onSettings={() => openSection("settings")} /></div></header>
@@ -313,8 +336,8 @@ function ProfileMenu({ firstName, email, role, onSignOut, onSettings }) {
     </summary>
     <div className="profile-popover">
       <div className="profile-popover-heading"><strong>{firstName}</strong><small>{email}</small></div>
-      {onSettings && <button className="profile-menu-item" onClick={(event) => { closeMenu(event); onSettings(); }}>⚙ <span>Settings</span></button>}
-      <button className="profile-menu-item signout-item" onClick={(event) => { closeMenu(event); onSignOut(); }}>↪ <span>Sign out</span></button>
+      {onSettings && <button className="profile-menu-item" onClick={(event) => { closeMenu(event); onSettings(); }}><Icon name="settings" /> <span>Settings</span></button>}
+      <button className="profile-menu-item signout-item" onClick={(event) => { closeMenu(event); onSignOut(); }}><Icon name="logout" /> <span>Sign out</span></button>
     </div>
   </details>;
 }
@@ -323,9 +346,9 @@ function SettingsPage({ user, theme, goalHours, onToggleTheme, onGoalChange }) {
   return <section className="account-page">
     <div className="account-page-heading"><span className="section-kicker">MAKE IT YOURS</span><h1>Settings</h1><p>Choose how your learning space looks and set a realistic daily target.</p></div>
     <div className="settings-grid">
-      <article className="settings-card"><div className="settings-card-icon">◐</div><div className="settings-card-copy"><h2>Appearance</h2><p>Choose a comfortable theme. This preference is saved on this browser.</p></div><div className="settings-control"><span>{theme === "dark" ? "Dark theme" : "Light theme"}</span><ThemeToggle theme={theme} onToggleTheme={onToggleTheme} /></div></article>
-      <article className="settings-card"><div className="settings-card-icon">◷</div><div className="settings-card-copy"><h2>Daily study goal</h2><p>A steady, achievable routine beats occasional long sessions.</p></div><label className="goal-select-label" htmlFor="study-goal">Hours per day<select id="study-goal" value={goalHours} onChange={(event) => onGoalChange(event.target.value)}><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option></select></label></article>
-      <article className="settings-card account-settings-card"><div className="settings-card-icon">◉</div><div className="settings-card-copy"><h2>Account</h2><p>Your sign-in details are private. Passwords are never shown in this area.</p></div><div className="account-setting-value"><small>REGISTERED EMAIL</small><strong>{user.email}</strong></div></article>
+      <article className="settings-card"><div className="settings-card-icon"><Icon name="moon" size={18} /></div><div className="settings-card-copy"><h2>Appearance</h2><p>Choose a comfortable theme. This preference is saved on this browser.</p></div><div className="settings-control"><span>{theme === "dark" ? "Dark theme" : "Light theme"}</span><ThemeToggle theme={theme} onToggleTheme={onToggleTheme} /></div></article>
+      <article className="settings-card"><div className="settings-card-icon"><Icon name="clock" size={18} /></div><div className="settings-card-copy"><h2>Daily study goal</h2><p>A steady, achievable routine beats occasional long sessions.</p></div><label className="goal-select-label" htmlFor="study-goal">Hours per day<select id="study-goal" value={goalHours} onChange={(event) => onGoalChange(event.target.value)}><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option></select></label></article>
+      <article className="settings-card account-settings-card"><div className="settings-card-icon"><Icon name="user" size={18} /></div><div className="settings-card-copy"><h2>Account</h2><p>Your sign-in details are private. Passwords are never shown in this area.</p></div><div className="account-setting-value"><small>REGISTERED EMAIL</small><strong>{user.email}</strong></div></article>
     </div>
   </section>;
 }
@@ -354,23 +377,23 @@ function LearningOverview({ firstName, completed, completionPercent, streak, nex
         <div className="hero-eyebrow"><span className="hero-live-dot" /> YOUR 60-DAY CAREER SPRINT</div>
         <h1>Build your next<br /><em>chapter in tech.</em></h1>
         <p>Real lessons, practical exercises and projects shaped around your manufacturing experience.</p>
-        <div className="hero-actions"><button className="hero-button" onClick={() => onSelect(nextLesson.id)}>{loading ? "Loading progress…" : completedCount ? "Continue learning" : "Start day one"} <span>→</span></button><span className="hero-time">◷ &nbsp;{goalHours} {goalHours === 1 ? "hour" : "hours"} a day</span></div>
+        <div className="hero-actions"><button className="hero-button" onClick={() => onSelect(nextLesson.id)}>{loading ? "Loading progress…" : completedCount ? "Continue learning" : "Start day one"} <Icon name="arrow" size={16} /></button><span className="hero-time"><Icon name="clock" size={13} /> {goalHours} {goalHours === 1 ? "hour" : "hours"} a day</span></div>
       </div>
-      <div className="hero-visual" aria-hidden="true"><div className="hero-ring ring-a" /><div className="hero-ring ring-b" /><div className="hero-orbit"><span>✦</span></div><div className="hero-number">60<small>DAYS</small></div><div className="hero-mini-card"><span>↗</span><div><strong>{completionPercent}%</strong><small>your progress</small></div></div></div>
-      <div className="hero-greeting">Welcome back, {firstName} <span>✳</span></div>
+      <div className="hero-visual" aria-hidden="true"><div className="hero-ring ring-a" /><div className="hero-ring ring-b" /><div className="hero-orbit"><Icon name="spark" size={20} /></div><div className="hero-number">60<small>DAYS</small></div><div className="hero-mini-card"><Icon name="arrow" size={15} /><div><strong>{completionPercent}%</strong><small>your progress</small></div></div></div>
+      <div className="hero-greeting">Welcome back, {firstName} <Icon name="spark" size={12} /></div>
     </section>
 
     <section className="learning-stats">
-      <article className="learning-stat" aria-busy={loading}><div className="learning-stat-icon purple-icon">▤</div><div><span>COURSE PROGRESS</span><strong>{loading ? <i className="skeleton-value" /> : <>{completionPercent}<small>%</small></>}</strong><div className="stat-progress"><i style={{ width: loading ? "30%" : `${completionPercent}%` }} /></div><p>{loading ? "Loading your saved progress…" : `${completedCount} of ${LESSONS.length} lessons complete`}</p></div></article>
-      <article className="learning-stat" aria-busy={loading}><div className="learning-stat-icon coral-icon">✓</div><div><span>LEARNING STREAK</span><strong>{loading ? <i className="skeleton-value short" /> : <>{streak}<small> days</small></>}</strong><p>{loading ? " " : "Consistency beats cramming."}</p></div></article>
-      <article className="learning-stat" aria-busy={loading}><div className="learning-stat-icon mint-icon">◈</div><div><span>PHASES STARTED</span><strong>{loading ? <i className="skeleton-value short" /> : <>{phasesInProgress}<small> / 8</small></>}</strong><p>{loading ? " " : "Build momentum phase by phase."}</p></div></article>
+      <article className="learning-stat" aria-busy={loading}><div className="learning-stat-icon purple-icon"><Icon name="book" size={18} /></div><div><span>COURSE PROGRESS</span><strong>{loading ? <i className="skeleton-value" /> : <>{completionPercent}<small>%</small></>}</strong><div className="stat-progress"><i style={{ width: loading ? "30%" : `${completionPercent}%` }} /></div><p>{loading ? "Loading your saved progress…" : `${completedCount} of ${LESSONS.length} lessons complete`}</p></div></article>
+      <article className="learning-stat" aria-busy={loading}><div className="learning-stat-icon coral-icon"><Icon name="flame" size={18} /></div><div><span>LEARNING STREAK</span><strong>{loading ? <i className="skeleton-value short" /> : <>{streak}<small> days</small></>}</strong><p>{loading ? " " : "Consistency beats cramming."}</p></div></article>
+      <article className="learning-stat" aria-busy={loading}><div className="learning-stat-icon mint-icon"><Icon name="layers" size={18} /></div><div><span>PHASES STARTED</span><strong>{loading ? <i className="skeleton-value short" /> : <>{phasesInProgress}<small> / 8</small></>}</strong><p>{loading ? " " : "Build momentum phase by phase."}</p></div></article>
     </section>
 
     <div className="learning-section-head"><div><span className="section-kicker">THE ROAD AHEAD</span><h2>Your learning path</h2><p>Eight focused phases. One practical step at a time.</p></div><button className="view-all-button" onClick={onShowRoadmap}>Explore all 60 days <span>→</span></button></div>
     <section className="phase-grid">{PHASES.map((phase, index) => {
       const done = phase.lessons.filter((lesson) => completed.includes(lesson.id)).length;
       return <button className={`phase-card ${phase.color}`} key={phase.id} onClick={onShowRoadmap}>
-        <div className="phase-card-top"><span className="phase-symbol">{["⌘", "◉", "▣", "⌗", "⌁", "⌬", "▦", "✦"][index]}</span><span className="phase-days">{phase.range}</span></div>
+        <div className="phase-card-top"><span className="phase-symbol"><Icon name={["book", "roadmap", "layers", "projects", "settings", "target", "projects", "spark"][index]} size={17} /></span><span className="phase-days">{phase.range}</span></div>
         <h3>{phase.title}</h3><p>{phase.description}</p>
         <div className="phase-card-bottom"><div className="phase-progress"><i style={{ width: `${Math.round(done / phase.lessons.length * 100)}%` }} /></div><span>{done}/{phase.lessons.length} lessons</span></div>
       </button>;
@@ -396,23 +419,23 @@ function CurriculumPage({ section, completed, onSelect, onHome }) {
   const doneCount = relevantPhases.flatMap((phase) => phase.lessons).filter((lesson) => completed.includes(lesson.id)).length;
 
   return <section className="curriculum-page">
-    <div className="curriculum-banner"><div className="curriculum-banner-copy"><button className="back-link" onClick={onHome}>← &nbsp;Overview</button><span className="section-kicker">{section === "roadmap" ? "YOUR COMPLETE LEARNING PLAN" : section === "projects" ? "BUILD YOUR PORTFOLIO" : "GET INTERVIEW READY"}</span><h1>{title}</h1><p>{subtitle}</p><div className="curriculum-banner-meta"><span>◷ &nbsp;3 hrs / day</span><span>▤ &nbsp;{lessonCount} guided lessons</span><span>✓ &nbsp;{doneCount} completed</span></div></div><div className="curriculum-banner-art"><span>{section === "projects" ? "⌘" : section === "interviews" ? "✦" : "60"}</span><small>{section === "roadmap" ? "DAYS" : "PRACTICE"}</small></div></div>
+    <div className="curriculum-banner"><div className="curriculum-banner-copy"><button className="back-link" onClick={onHome}>← &nbsp;Overview</button><span className="section-kicker">{section === "roadmap" ? "YOUR COMPLETE LEARNING PLAN" : section === "projects" ? "BUILD YOUR PORTFOLIO" : "GET INTERVIEW READY"}</span><h1>{title}</h1><p>{subtitle}</p><div className="curriculum-banner-meta"><span><Icon name="clock" size={13} /> 3 hrs / day</span><span><Icon name="roadmap" size={13} /> {lessonCount} guided lessons</span><span><Icon name="check" size={13} /> {doneCount} completed</span></div></div><div className="curriculum-banner-art"><span>{section === "roadmap" ? "60" : <Icon name={section === "projects" ? "projects" : "spark"} size={38} />}</span><small>{section === "roadmap" ? "DAYS" : "PRACTICE"}</small></div></div>
     {relevantPhases.map((phase, phaseIndex) => {
       const done = phase.lessons.filter((lesson) => completed.includes(lesson.id)).length;
       return <section className={`curriculum-phase phase-${phase.color}`} key={phase.id}>
-        <div className="curriculum-phase-head"><div className="curriculum-phase-index">{String(PHASES.indexOf(phase) + 1).padStart(2, "0")}</div><div className="curriculum-phase-title"><span>{phase.range}</span><h2>{phase.title}</h2><p>{phase.description}</p></div><div className="curriculum-phase-completion"><strong>{done}<small>/{phase.lessons.length}</small></strong><span>complete</span></div></div>
+        <div className="curriculum-phase-head">        <div className="curriculum-phase-index">{String(PHASES.indexOf(phase) + 1).padStart(2, "0")}</div><div className="curriculum-phase-title"><span>{phase.range}</span><h2>{phase.title}</h2><p>{phase.description}</p></div><div className="curriculum-phase-completion"><strong>{done}<small>/{phase.lessons.length}</small></strong><span>complete</span></div></div>
         <div className="curriculum-lessons">{phase.lessons.map((lesson) => {
           const isComplete = completed.includes(lesson.id);
           return <button className={`curriculum-lesson ${isComplete ? "is-complete" : ""}`} key={lesson.id} onClick={() => onSelect(lesson.id)}>
             <span className="curriculum-lesson-day">{String(lesson.day).padStart(2, "0")}</span>
             <span className="curriculum-lesson-main"><strong>{lesson.title}</strong><small>{lesson.topic}</small></span>
             <span className="curriculum-lesson-time">20 min</span>
-            <span className="curriculum-lesson-status">{isComplete ? "✓" : "→"}</span>
+            <span className="curriculum-lesson-status"><Icon name={isComplete ? "check" : "arrow"} size={14} /></span>
           </button>;
         })}</div>
       </section>;
     })}
-    <div className="curriculum-disclaimer"><span>✦</span><p>This is an intensive foundation program, not a guarantee of mastery or a job offer. Keep building and ask for feedback as you learn.</p></div>
+    <div className="curriculum-disclaimer"><Icon name="spark" size={15} /><p>This is an intensive foundation program, not a guarantee of mastery or a job offer. Keep building and ask for feedback as you learn.</p></div>
   </section>;
 }
 
@@ -470,9 +493,9 @@ function LessonExperience({ lesson, completed, onBack, onComplete, onSelect }) {
       <main className="lesson-article">
         <div className={`lesson-phase-label ${lesson.phaseId}`}>{lesson.phaseTitle} <span>·</span> {String(lesson.day).padStart(2, "0")} / 60</div>
         <h1>{lesson.title}</h1><p className="lesson-topic-large">{lesson.topic}</p>
-        <div className="lesson-meta"><span>◷ &nbsp;20–30 min</span><span>▣ &nbsp;Concept + practice</span><span>{completed ? "✓ Completed" : "✦ Beginner friendly"}</span></div>
+        <div className="lesson-meta"><span><Icon name="clock" size={13} /> 20–30 min</span><span><Icon name="book" size={13} /> Concept + practice</span><span><Icon name={completed ? "check" : "spark"} size={13} /> {completed ? "Completed" : "Beginner friendly"}</span></div>
 
-        <article className="lesson-objective"><div className="objective-icon">◎</div><div><span>BY THE END OF THIS LESSON</span><p>{lesson.objective}</p></div></article>
+        <article className="lesson-objective"><div className="objective-icon"><Icon name="target" size={18} /></div><div><span>BY THE END OF THIS LESSON</span><p>{lesson.objective}</p></div></article>
 
         <section className="lesson-section"><div className="lesson-section-heading"><span className="section-number">01</span><div><span className="section-kicker">UNDERSTAND THE IDEA</span><h2>What you need to know</h2></div></div><p className="lesson-explanation">{lesson.explanation}</p><div className="lesson-insight"><span>IN PRACTICE</span><p>{lesson.topic}. This skill is useful in everyday software work: make the rule clear, test the boundary, and keep the code understandable for the next person.</p></div></section>
 
@@ -534,7 +557,7 @@ function AdminPanel({ token, user, onSignOut, onNavigate, theme, onToggleTheme }
   }
 
   return <div className="app-shell">
-    <aside className="sidebar"><Brand /><div className="nav-label">ADMINISTRATION</div><button className="side-link active"><span>⚙</span> Admin panel</button><button className="side-link" onClick={() => onNavigate("dashboard")}><span>⌂</span> Student dashboard</button><button className="side-link" onClick={onSignOut}><span>↪</span> Sign out</button><div className="sidebar-bottom"><div className="support-icon">!</div><strong>Verify before sharing</strong><p>Confirm the student's identity through a trusted channel before sending a reset link.</p></div></aside>
+    <aside className="sidebar"><Brand /><div className="nav-label">ADMINISTRATION</div><button className="side-link active"><Icon name="settings" /> Admin panel</button><button className="side-link" onClick={() => onNavigate("dashboard")}><Icon name="home" /> Student dashboard</button><button className="side-link" onClick={onSignOut}><Icon name="logout" /> Sign out</button><div className="sidebar-bottom"><div className="support-icon">!</div><strong>Verify before sharing</strong><p>Confirm the student's identity through a trusted channel before sending a reset link.</p></div></aside>
     <main className="main-content"><header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>Admin panel</strong></div><div className="topbar-actions"><ThemeToggle theme={theme} onToggleTheme={onToggleTheme} /><ProfileMenu firstName={user.email.split("@")[0]} email={user.email} role={user.role} onSignOut={onSignOut} /></div></header>
       <div className="page-content admin-content"><div className="welcome-row"><div><div className="eyebrow">ACCOUNT SUPPORT</div><h1>Password recovery requests</h1><p className="muted">Review requests and issue a one-time link only after verifying the person.</p></div><button className="secondary-button" onClick={loadRequests}>↻ Refresh</button></div>
         <div className="admin-warning"><span>ⓘ</span><div><strong>Manually send links by email or SMS</strong><p>Copy the one-time link and send it to the account holder by email or SMS after independently verifying their identity. Links expire in 30 minutes. Never ask a user for their password.</p></div></div>

@@ -435,3 +435,149 @@ html[data-theme="dark"] .skeleton-value{background:linear-gradient(90deg,#2b3143
 
 @media(max-width:680px){.topbar-actions{gap:4px}.theme-toggle{min-width:34px;padding:0 8px}.theme-toggle-label{display:none}.profile-trigger{padding-right:3px}.profile-trigger-copy,.profile-chevron{display:none}.settings-card{grid-template-columns:34px minmax(0,1fr);gap:10px;padding:13px}.settings-card-icon{width:34px;height:34px}.settings-control,.goal-select-label,.account-setting-value{grid-column:2;justify-self:start}.settings-control{width:100%;justify-content:space-between}.account-setting-value{text-align:left}.account-setting-value strong{overflow-wrap:anywhere}.profile-details{padding:15px;gap:10px}.profile-metrics{padding:16px 8px}.profile-metrics>div{padding:0 6px}.profile-metrics strong{font-size:16px}.profile-metrics span{font-size:6px}.code-toolbar .copy-feedback{margin-left:auto}.code-toolbar button{margin-left:4px}.exercise-section{padding:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Final type scale, icon alignment, and keyboard focus */
+body{font-size:14px;line-height:1.55}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #9a88f0;outline-offset:3px}
+.icon{display:inline-block;flex:0 0 auto;vertical-align:middle}
+.sidebar .side-link{gap:13px;font-size:12px}
+.sidebar .side-link .icon{width:17px;height:17px;color:#aab1c4}
+.sidebar .side-link.active .icon{color:#fff}
+.sidebar .sidebar-bottom .support-icon .icon{color:#c4b8ff}
+.topbar-actions{gap:10px}
+.hero-copy h1{font-size:clamp(38px,4vw,50px);line-height:1.09}
+.hero-copy>p{font-size:14px;line-height:1.75}
+.hero-button{font-size:12px}
+.hero-button .icon{margin-left:4px}
+.hero-time{display:inline-flex;align-items:center;gap:7px;font-size:11px}
+.hero-orbit>.icon{position:absolute;bottom:39px;left:35px;color:#ffcf84}
+.hero-mini-card>.icon{display:grid;place-items:center;width:27px;height:27px;padding:6px;border-radius:8px;background:#baf3da;color:#28674e}
+.hero-greeting{display:flex;align-items:center;gap:6px;font-size:11px}
+.hero-greeting .icon{color:#ffc77d}
+.section-kicker{font-size:10px}
+.learning-section-head h2{font-size:22px}
+.learning-section-head p{font-size:12px}
+.learning-stat{min-height:132px;padding:20px}
+.learning-stat span{font-size:10px}
+.learning-stat strong{font-size:27px}
+.learning-stat p{font-size:11px}
+.phase-card{min-height:194px;padding:18px}
+.phase-card h3{font-size:14px}
+.phase-card>p{font-size:11px;line-height:1.6}
+.phase-days{font-size:9px}
+.phase-card-bottom>span{font-size:9px}
+.phase-symbol{width:36px;height:36px}
+.phase-symbol .icon{width:18px;height:18px}
+.upcoming-item{min-height:76px;padding:12px 18px}
+.upcoming-copy strong{font-size:12px}
+.upcoming-copy small{font-size:10px}
+.upcoming-duration{font-size:10px}
+.curriculum-banner h1{font-size:30px}
+.curriculum-banner p{font-size:13px}
+.curriculum-banner-meta{align-items:center;font-size:10px}
+.curriculum-banner-meta span{display:inline-flex;align-items:center;gap:6px}
+.curriculum-banner-art>span>.icon{width:40px;height:40px}
+.curriculum-phase-title h2{font-size:15px}
+.curriculum-phase-title p{font-size:10px}
+.curriculum-phase-title>span{font-size:9px}
+.curriculum-lesson{min-height:60px;padding:9px}
+.curriculum-lesson-main strong{font-size:11px}
+.curriculum-lesson-main small{font-size:10px}
+.curriculum-lesson-time{font-size:9px}
+.curriculum-lesson-status{display:grid;place-items:center}
+.curriculum-lesson-status .icon{width:14px;height:14px}
+.curriculum-disclaimer{align-items:center}
+.curriculum-disclaimer>.icon{flex:0 0 auto;color:#8374d9}
+.curriculum-disclaimer p{font-size:10px}
+.lesson-article{padding:32px 38px}
+.lesson-article>h1{font-size:36px;line-height:1.16}
+.lesson-topic-large{font-size:14px}
+.lesson-meta{gap:9px}
+.lesson-meta span{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;font-size:9px}
+.lesson-meta .icon{width:14px;height:14px}
+.lesson-explanation{font-size:13px;line-height:1.9}
+.lesson-section-heading h2{font-size:16px}
+.lesson-objective p{font-size:12px}
+.lesson-insight p,.exercise-prompt p{font-size:11px}
+.attempt-label{font-size:10px}
+.attempt-editor{font-size:11px}
+.attempt-saved,.attempt-message{font-size:9px}
+.lesson-finish-card h2{font-size:14px}
+.lesson-finish-card p{font-size:10px}
+.lesson-aside-card>.section-kicker{font-size:9px}
+.course-aside-title{font-size:13px}
+.account-page-heading h1{font-size:29px}
+.account-page-heading p{font-size:13px}
+.settings-card-copy h2{font-size:13px}
+.settings-card-copy p{font-size:10px}
+.profile-details strong,.account-setting-value strong{font-size:11px}
+.auth-card h2,.reset-card h2{font-size:29px}
+.auth-card>.muted,.reset-card>.muted{font-size:13px}
+.form-stack label{font-size:12px}
+.form-stack input{font-size:13px}
+.privacy-note{font-size:10px}
+.theme-toggle{font-size:10px}
+.admin-content .welcome-row h1{font-size:27px}
+.admin-content .welcome-row p{font-size:12px}
+.admin-warning{padding:16px 18px;border-radius:12px}
+.admin-warning strong{font-size:12px}
+.admin-warning p{font-size:11px}
+.request-panel{border-radius:14px}
+.request-panel-head{padding:19px 21px}
+.request-panel-head h2{font-size:15px}
+.request-panel-head p{font-size:10px}
+.request-person strong{font-size:11px}
+.request-person span{font-size:10px}
+.request-status{font-size:9px}
+.request-row{padding:15px 19px}
+.empty-state strong{font-size:13px}
+.empty-state p{font-size:11px}
+.generated-link{font-size:10px}
+html[data-theme="dark"] .request-panel,html[data-theme="dark"] .request-row{border-color:#30384a;background:#191f2e}
+html[data-theme="dark"] .request-panel-head{border-color:#30384a}
+html[data-theme="dark"] .request-panel-head h2,html[data-theme="dark"] .request-person strong{color:#e5e9f2}
+html[data-theme="dark"] .request-panel-head p,html[data-theme="dark"] .request-person span{color:#a1a8b8}
+html[data-theme="dark"] .empty-state strong{color:#e0e5ef}
+html[data-theme="dark"] .empty-state p{color:#a1a8b8}
+html[data-theme="dark"] .admin-warning{border-color:#554832;background:#2c281e;color:#e5c986}
+html[data-theme="dark"] .admin-warning p{color:#c6b78f}
+html[data-theme="dark"] .secondary-button{border-color:#3a4255;background:#202738;color:#d4d9e6}
+html[data-theme="dark"] .generated-link{background:#24233b;color:#c4b8ff}
+.secondary-button:hover{border-color:#cfc8f5;background:#f8f6ff}
+.request-row .complete-button{font-size:10px}
+.request-count{font-size:9px}
+.profile-menu-item .icon{width:15px;height:15px}
+.settings-card-icon .icon{color:inherit}
+.code-toolbar button{min-height:28px;padding:4px 7px;border-radius:5px}
+.code-toolbar button:hover{background:#32394a;color:#fff}
+
+@media(max-width:850px){.lesson-article{padding:26px}}
+@media(max-width:680px){
+  .sidebar .side-link{gap:7px;padding:0 9px;font-size:10px}
+  .sidebar .side-link .icon{width:14px;height:14px}
+  .page-content.learning-content{padding:18px 16px 30px}
+  .hero-copy h1{font-size:36px}
+  .hero-copy>p{font-size:12px}
+  .learning-stat{min-height:98px;padding:14px}
+  .learning-stat span{font-size:9px}
+  .learning-stat p{font-size:10px}
+  .learning-section-head h2{font-size:19px}
+  .phase-card h3{font-size:12px}
+  .phase-card>p{font-size:9px}
+  .phase-card-bottom>span{font-size:8px}
+  .curriculum-banner h1{font-size:23px}
+  .curriculum-banner p{font-size:10px}
+  .curriculum-banner-meta{font-size:8px}
+  .curriculum-phase-title h2{font-size:13px}
+  .curriculum-lesson-main strong{font-size:10px}
+  .curriculum-lesson-main small{font-size:9px}
+  .lesson-article{padding:22px 16px}
+  .lesson-article>h1{font-size:28px}
+  .lesson-topic-large{font-size:12px}
+  .lesson-explanation{font-size:12px}
+  .lesson-section-heading h2{font-size:14px}
+  .account-page-heading h1{font-size:24px}
+  .account-page-heading p{font-size:11px}
+  .form-stack label{font-size:11px}
+}
+@media(max-width:390px){.sidebar .side-link{font-size:9px;padding:0 7px}.phase-card>p{font-size:9px}.curriculum-banner-meta{gap:6px}}
