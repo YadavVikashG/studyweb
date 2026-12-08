@@ -8,11 +8,13 @@ const PRACTICE_TABS = [
   ["challenge", "15-day challenge"],
   ["speaking-test", "Speaking test"],
 ];
+const SENTENCES_PER_PAGE = 20;
 
 function EnglishConversationPage() {
   const [activeTab, setActiveTab] = useState("sentences");
   const [activeCategoryId, setActiveCategoryId] = useState("all");
   const [activeScenarioIndex, setActiveScenarioIndex] = useState(0);
+  const [sentencePage, setSentencePage] = useState(0);
   const [search, setSearch] = useState("");
   const [answer, setAnswer] = useState("");
   const [showSampleAnswer, setShowSampleAnswer] = useState(false);
@@ -38,6 +40,8 @@ function EnglishConversationPage() {
     (activeCategoryId === "all" || sentence.categoryId === activeCategoryId)
     && (!normalizedSearch || sentence.english.toLocaleLowerCase().includes(normalizedSearch) || sentence.hindi.includes(search.trim())),
   );
+  const pageCount = Math.max(1, Math.ceil(visibleSentences.length / SENTENCES_PER_PAGE));
+  const pageSentences = visibleSentences.slice(sentencePage * SENTENCES_PER_PAGE, (sentencePage + 1) * SENTENCES_PER_PAGE);
   const challengePercent = Math.round((completedDays.length / ENGLISH_CHALLENGE.length) * 100);
   const activeScenario = ENGLISH_SCENARIOS[activeScenarioIndex];
 
@@ -49,30 +53,50 @@ function EnglishConversationPage() {
     setCompletedDays(nextDays);
   }
 
+  function filterByCategory(categoryId) {
+    setActiveCategoryId(categoryId);
+    setSentencePage(0);
+  }
+
+  function searchSentences(value) {
+    setSearch(value);
+    setSentencePage(0);
+  }
+
   function renderSentences() {
     return <>
       <div className="english-learning-note"><strong>Today's target:</strong> Learn 20 sentences, say each one aloud three times, practise one conversation, and try to use five sentences in real life. Tap “Hindi meaning” if you need help.</div>
-      <label className="english-search"><span>Find a sentence</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search in English or Hindi" /></label>
+      <label className="english-search"><span>Find a sentence</span><input type="search" value={search} onChange={(event) => searchSentences(event.target.value)} placeholder="Search in English or Hindi" /></label>
       <nav className="english-category-tabs" aria-label="Filter sentences by topic">
-        <button type="button" className={activeCategoryId === "all" ? "active" : ""} aria-pressed={activeCategoryId === "all"} onClick={() => setActiveCategoryId("all")}>All topics <small>{allSentences.length}</small></button>
-        {ENGLISH_CATEGORIES.map((category) => <button key={category.id} type="button" className={activeCategoryId === category.id ? "active" : ""} aria-pressed={activeCategoryId === category.id} onClick={() => setActiveCategoryId(category.id)}>{category.name}<small>{category.sentences.length}</small></button>)}
+        <button type="button" className={activeCategoryId === "all" ? "active" : ""} aria-pressed={activeCategoryId === "all"} onClick={() => filterByCategory("all")}>All topics <small>{allSentences.length}</small></button>
+        {ENGLISH_CATEGORIES.map((category) => <button key={category.id} type="button" className={activeCategoryId === category.id ? "active" : ""} aria-pressed={activeCategoryId === category.id} onClick={() => filterByCategory(category.id)}>{category.name}<small>{category.sentences.length}</small></button>)}
       </nav>
-      <p className="english-results-count">Showing {visibleSentences.length} of {allSentences.length} sentences</p>
-      {visibleSentences.length ? <div className="english-sentence-grid">{visibleSentences.map((sentence) => <article className="english-sentence-card" key={sentence.number}>
+      <p className="english-results-count" aria-live="polite">{visibleSentences.length ? `Showing ${sentencePage * SENTENCES_PER_PAGE + 1}–${Math.min((sentencePage + 1) * SENTENCES_PER_PAGE, visibleSentences.length)} of ${visibleSentences.length} matching sentences` : "No matching sentences"}</p>
+      {visibleSentences.length ? <>
+        <div className="english-sentence-grid">{pageSentences.map((sentence) => <article className="english-sentence-card" key={sentence.number}>
         <span className="english-sentence-number">{String(sentence.number).padStart(3, "0")}</span>
         <p>{sentence.english}</p>
         <details><summary>Hindi meaning</summary><p lang="hi">{sentence.hindi}</p></details>
-      </article>)}</div> : <div className="english-empty-state">No sentences match that search. Try another word or choose “All topics.”</div>}
+        </article>)}</div>
+        <nav className="english-pagination" aria-label="Sentence pages">
+          <button type="button" disabled={sentencePage === 0} onClick={() => setSentencePage((page) => page - 1)}>Previous</button>
+          <span aria-live="polite">Page {sentencePage + 1} of {pageCount}</span>
+          <button type="button" disabled={sentencePage + 1 >= pageCount} onClick={() => setSentencePage((page) => page + 1)}>Next</button>
+        </nav>
+      </> : <div className="english-empty-state">No sentences match that search. Try another word or choose “All topics.”</div>}
     </>;
   }
 
   function renderScenarios() {
     return <section className="english-scenarios-section">
       <p className="english-learning-note"><strong>How to practise:</strong> Read both roles aloud. Then cover the other person's lines and answer in your own words. Change names, places, and details to match your real life.</p>
-      <nav className="english-scenario-tabs" aria-label="Choose a conversation scenario">
-        {ENGLISH_SCENARIOS.map((scenario, index) => <button key={scenario.title} type="button" className={activeScenarioIndex === index ? "active" : ""} aria-pressed={activeScenarioIndex === index} onClick={() => setActiveScenarioIndex(index)}><span>{String(index + 1).padStart(2, "0")}</span>{scenario.title}</button>)}
-      </nav>
-      <article className="english-dialogue-card">
+      <div className="english-scenario-controls">
+        <label htmlFor="english-scenario-select">Choose a conversation<select id="english-scenario-select" value={activeScenarioIndex} onChange={(event) => setActiveScenarioIndex(Number(event.target.value))}>
+          {ENGLISH_SCENARIOS.map((scenario, index) => <option key={scenario.title} value={index}>{String(index + 1).padStart(2, "0")} · {scenario.title}</option>)}
+        </select></label>
+        <div className="english-scenario-pagination"><button type="button" disabled={activeScenarioIndex === 0} onClick={() => setActiveScenarioIndex((index) => index - 1)}>Previous</button><span aria-live="polite">Scenario {activeScenarioIndex + 1} of {ENGLISH_SCENARIOS.length}</span><button type="button" disabled={activeScenarioIndex === ENGLISH_SCENARIOS.length - 1} onClick={() => setActiveScenarioIndex((index) => index + 1)}>Next</button></div>
+      </div>
+      <article className="english-dialogue-card" aria-live="polite" aria-atomic="true">
         <div className="english-dialogue-heading"><span className="section-kicker">{activeScenario.setting}</span><h2>{activeScenario.title}</h2></div>
         <div className="english-dialogue-lines">{activeScenario.lines.map(([speaker, text], index) => <div className={`english-dialogue-line ${speaker === "You" ? "your-line" : ""}`} key={`${speaker}-${index}`}><strong>{speaker}</strong><p>{text}</p></div>)}</div>
         <p className="english-dialogue-tip">Read slowly first. Then try again without looking at the words.</p>
@@ -89,7 +113,7 @@ function EnglishConversationPage() {
 
   function renderChallenge() {
     return <section className="english-challenge">
-      <div className="english-challenge-progress"><div><span className="section-kicker">YOUR LEARNING PROGRESS</span><h2>{completedDays.length} of 15 days complete</h2></div><strong>{challengePercent}%</strong><div className="english-progress-track"><span style={{ width: `${challengePercent}%` }} /></div></div>
+      <div className="english-challenge-progress"><div><span className="section-kicker">YOUR LEARNING PROGRESS</span><h2>{completedDays.length} of 15 days complete</h2></div><strong>{challengePercent}%</strong><div className="english-progress-track" role="progressbar" aria-label="English challenge progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={challengePercent}><span style={{ width: `${challengePercent}%` }} /></div></div>
       <p className="english-learning-note"><strong>Keep it steady:</strong> Finish one day's practice at a time. Your checklist is saved in this browser, so it does not change your lesson progress.</p>
       <div className="english-challenge-grid">{ENGLISH_CHALLENGE.map((item) => {
         const isComplete = completedDays.includes(item.day);
