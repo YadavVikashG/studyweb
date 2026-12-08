@@ -43,7 +43,7 @@ npm install
 npm run dev
 ```
 
-Open the Vite URL (normally `http://localhost:5173`). If the API is hosted elsewhere, set `VITE_API_URL` before starting Vite.
+Open the Vite URL (normally `http://localhost:5173`). The Vite development server proxies `/api` requests to the local backend on port 8080, including when the page is opened through a forwarded development URL. If the API is hosted elsewhere, set `VITE_API_URL` before starting Vite.
 
 ## Main API routes
 
