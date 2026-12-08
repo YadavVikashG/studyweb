@@ -487,7 +487,16 @@ function LessonExperience({ lesson, completed, onBack, onComplete, onSelect }) {
   }
 
   return <section className="lesson-experience">
-    <div className="lesson-toolbar"><button className="back-link" onClick={onBack}>← &nbsp;Back to roadmap</button><div className="lesson-position"><span>DAY {String(lesson.day).padStart(2, "0")}</span><i>·</i>{phase?.title}</div></div>
+    <button className="back-link lesson-roadmap-return" onClick={onBack}>← &nbsp;Back to roadmap</button>
+    <div className="lesson-toolbar">
+      <button className="lesson-toolbar-nav previous" disabled={!previousLesson} onClick={() => previousLesson && onSelect(previousLesson.id)}>
+        <span className="lesson-nav-arrow">←</span><span><small>PREVIOUS LESSON</small><strong>{previousLesson ? previousLesson.title : "Course start"}</strong></span>
+      </button>
+      <div className="lesson-position"><span>DAY {String(lesson.day).padStart(2, "0")}</span><i>·</i>{phase?.title}</div>
+      <button className="lesson-toolbar-nav next" disabled={!nextLesson} onClick={() => nextLesson && onSelect(nextLesson.id)}>
+        <span><small>NEXT LESSON</small><strong>{nextLesson ? nextLesson.title : "Course complete"}</strong></span><span className="lesson-nav-arrow">→</span>
+      </button>
+    </div>
     <div className="lesson-progress-bar"><i style={{ width: `${lesson.day / LESSONS.length * 100}%` }} /></div>
     <div className="lesson-workspace">
       <main className="lesson-article">

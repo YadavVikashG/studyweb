@@ -581,3 +581,22 @@ html[data-theme="dark"] .generated-link{background:#24233b;color:#c4b8ff}
   .form-stack label{font-size:11px}
 }
 @media(max-width:390px){.sidebar .side-link{font-size:9px;padding:0 7px}.phase-card>p{font-size:9px}.curriculum-banner-meta{gap:6px}}
+
+.lesson-roadmap-return{margin:0 0 11px}
+.lesson-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:0 0 13px}
+.lesson-toolbar-nav{display:flex;align-items:center;gap:9px;min-width:0;max-width:245px;min-height:44px;padding:6px 11px;border:1px solid #e6e8ef;border-radius:10px;background:#fff;color:#60697b;text-align:left;transition:border-color .15s,background .15s,transform .15s}
+.lesson-toolbar-nav.previous{justify-self:start}
+.lesson-toolbar-nav.next{justify-self:end;text-align:right}
+.lesson-toolbar-nav:hover:not(:disabled){transform:translateY(-1px);border-color:#cfc8f5;background:#fbfaff}
+.lesson-toolbar-nav:disabled{opacity:.42;cursor:not-allowed}
+.lesson-toolbar-nav>span:nth-child(2),.lesson-toolbar-nav>span:first-child:not(.lesson-nav-arrow){display:grid;gap:3px;min-width:0}
+.lesson-toolbar-nav small{color:#969bab;font-size:7px;font-weight:700;letter-spacing:.8px}
+.lesson-toolbar-nav strong{display:block;max-width:155px;overflow:hidden;color:#3e475b;font-size:9px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.lesson-toolbar-nav.next strong{margin-left:auto}
+.lesson-nav-arrow{display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:8px;background:#f1efff;color:#7159d9;font-size:15px}
+.lesson-position{justify-self:center;white-space:nowrap}
+html[data-theme="dark"] .lesson-toolbar-nav{border-color:#343c50;background:#1b2232;color:#d4d9e6}
+html[data-theme="dark"] .lesson-toolbar-nav:hover:not(:disabled){border-color:#6659a5;background:#24233b}
+html[data-theme="dark"] .lesson-toolbar-nav strong{color:#e1e5ef}
+html[data-theme="dark"] .lesson-nav-arrow{background:#302b4d;color:#c4b8ff}
+@media(max-width:680px){.lesson-toolbar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px}.lesson-toolbar-nav{gap:5px;max-width:100%;min-height:40px;padding:5px}.lesson-toolbar-nav small{font-size:6px}.lesson-toolbar-nav strong{max-width:69px;font-size:8px}.lesson-nav-arrow{flex-basis:22px;height:22px;font-size:12px}.lesson-position{font-size:8px}.lesson-position i{padding:0 3px}}
