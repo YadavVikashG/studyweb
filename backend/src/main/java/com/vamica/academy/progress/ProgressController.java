@@ -40,6 +40,36 @@ public class ProgressController {
         return view(progress);
     }
 
+    @GetMapping("/english")
+    public EnglishProgressView getEnglishProgress(Authentication authentication) {
+        Progress progress = progressRepository.findByUserId(authentication.getName())
+                .orElseGet(() -> new Progress(authentication.getName()));
+        return englishView(progress);
+    }
+
+    @PutMapping("/english")
+    public EnglishProgressView updateEnglishProgress(
+            @RequestBody EnglishProgressRequest request,
+            Authentication authentication) {
+        if (request == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "English progress is required.");
+        }
+        validateIds(request.practicedSentences(), 300, "sentence");
+        validateIds(request.practicedScenarios(), 12, "scenario");
+        validateIds(request.practicedPatterns(), 20, "pattern");
+        validateIds(request.completedChallengeDays(), 15, "challenge day");
+
+        Progress progress = progressRepository.findByUserId(authentication.getName())
+                .orElseGet(() -> new Progress(authentication.getName()));
+        progress.setPracticedEnglishSentences(request.practicedSentences());
+        progress.setPracticedEnglishScenarios(request.practicedScenarios());
+        progress.setPracticedEnglishPatterns(request.practicedPatterns());
+        progress.setCompletedEnglishChallengeDays(request.completedChallengeDays());
+        progress.setEnglishSpeakingTestCompleted(request.speakingTestCompleted());
+        progress.setUpdatedAt(Instant.now());
+        return englishView(progressRepository.save(progress));
+    }
+
     @PostMapping("/{lessonId}/complete")
     public ProgressView completeLesson(@PathVariable String lessonId, Authentication authentication) {
         if (!LESSON_IDS.contains(lessonId)) {
@@ -64,6 +94,35 @@ public class ProgressController {
     private static ProgressView view(Progress progress) {
         return new ProgressView(progress.getCompletedLessons(), progress.getStreak(), progress.getUpdatedAt());
     }
+
+    private static EnglishProgressView englishView(Progress progress) {
+        return new EnglishProgressView(
+                progress.getPracticedEnglishSentences(),
+                progress.getPracticedEnglishScenarios(),
+                progress.getPracticedEnglishPatterns(),
+                progress.getCompletedEnglishChallengeDays(),
+                progress.isEnglishSpeakingTestCompleted());
+    }
+
+    private static void validateIds(Set<Integer> ids, int maxId, String itemName) {
+        if (ids == null || ids.stream().anyMatch(id -> id == null || id < 1 || id > maxId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid English progress " + itemName + " IDs.");
+        }
+    }
+
+    public record EnglishProgressRequest(
+            Set<Integer> practicedSentences,
+            Set<Integer> practicedScenarios,
+            Set<Integer> practicedPatterns,
+            Set<Integer> completedChallengeDays,
+            boolean speakingTestCompleted) {}
+
+    public record EnglishProgressView(
+            Set<Integer> practicedSentences,
+            Set<Integer> practicedScenarios,
+            Set<Integer> practicedPatterns,
+            Set<Integer> completedChallengeDays,
+            boolean speakingTestCompleted) {}
 
     public record ProgressView(Set<String> completedLessons, int streak, Instant updatedAt) {}
 }

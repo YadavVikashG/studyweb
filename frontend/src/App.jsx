@@ -315,7 +315,7 @@ function Dashboard({ user, token, onSignOut, onNavigate, theme, onToggleTheme })
           completed={completed}
           streak={streak}
           goalHours={goalHours}
-        /> : section === "math" ? <MathTricksPage /> : section === "communication" ? <CommunicationPracticePage /> : section === "english-conversation" ? <EnglishConversationPage /> : <CurriculumPage
+        /> : section === "math" ? <MathTricksPage /> : section === "communication" ? <CommunicationPracticePage /> : section === "english-conversation" ? <EnglishConversationPage token={token} /> : <CurriculumPage
           section={section}
           completed={completed}
           onSelect={openLesson}

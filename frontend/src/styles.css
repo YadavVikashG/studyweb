@@ -973,3 +973,44 @@ html[data-theme="dark"] .english-feedback-note{border-left-color:#8c7bd7;backgro
   .english-speaking-test{padding:15px}
 }
 @media(max-width:390px){.english-conversation-hero h1{font-size:22px}.english-category-tabs button{font-size:10px;padding:7px}.english-pattern-grid{grid-template-columns:1fr}.english-test-actions{flex-wrap:wrap}}
+
+.english-progress-dashboard{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.95fr);gap:13px 18px;margin:14px 0;padding:16px;border:1px solid #e6e5f0;border-radius:14px;background:linear-gradient(110deg,#fff,#f8f7ff);box-shadow:0 7px 22px #252c4208}
+.english-tracker-heading .section-kicker{color:#8171d0}
+.english-tracker-heading h2{margin:5px 0;color:#2d3449;font:800 17px Manrope,sans-serif}
+.english-tracker-heading p{margin:0;color:#687184;font-size:12px;line-height:1.6}
+.english-tracker-status{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;padding:7px 10px;border-radius:8px;background:#f0f6f3;color:#47715c;font-size:11px;line-height:1.5}
+.english-tracker-status.has-error{background:#fff1f0;color:#a33d39}
+.english-tracker-status button{flex:0 0 auto;min-height:36px;padding:7px 10px;border:1px solid #d5d9e3;border-radius:7px;background:#fff;color:#5c5684;font-size:10px;font-weight:700}
+.english-tracker-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.english-tracker-metric{min-width:0;padding:10px;border:1px solid #e8eaf1;border-radius:9px;background:#fff}
+.english-tracker-metric>div:first-child{display:flex;flex-direction:column;gap:4px;min-height:43px}
+.english-tracker-metric>div:first-child>span{color:#626b7e;font-size:10px;line-height:1.35}
+.english-tracker-metric strong{color:#3f4660;font:800 15px Manrope,sans-serif}
+.english-tracker-metric strong small{color:#8a91a1;font-size:9px;font-weight:600}
+.english-tracker-track{height:5px;overflow:hidden;margin-top:8px;border-radius:99px;background:#ececf3}
+.english-tracker-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7666ce,#65a185);transition:width .2s ease}
+.english-mark-practiced{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin-top:9px;padding:7px 10px;border:1px solid #dcd7ef;border-radius:8px;background:#f8f6ff;color:#6253ab;font-size:10px;font-weight:700;transition:background .15s,border-color .15s,color .15s}
+.english-mark-practiced:hover:not(:disabled){border-color:#9b8cdf;background:#efebff}
+.english-mark-practiced[aria-pressed="true"]{border-color:#c5dfd0;background:#f0f8f3;color:#3d7755}
+.english-mark-practiced:disabled{opacity:.55;cursor:not-allowed}
+.english-sentence-card.is-practiced,.english-pattern-card.is-practiced{border-color:#c5dfd0;background:#f8fcf9}
+.english-pattern-card{display:flex;flex-direction:column}
+.english-pattern-card .english-mark-practiced{align-self:flex-start;margin-top:auto}
+.english-dialogue-card>.english-mark-practiced{margin-top:12px}
+.english-test-actions .english-secondary-action[aria-pressed="true"]{border-color:#c5dfd0;background:#f0f8f3;color:#3d7755}
+html[data-theme="dark"] .english-progress-dashboard{border-color:#30364a;background:linear-gradient(110deg,#191f2e,#202137)}
+html[data-theme="dark"] .english-tracker-heading h2{color:#e1e5ef}
+html[data-theme="dark"] .english-tracker-heading p{color:#b5bdcc}
+html[data-theme="dark"] .english-tracker-status{background:#1c302c;color:#b4d2be}
+html[data-theme="dark"] .english-tracker-status.has-error{background:#382322;color:#efaaa6}
+html[data-theme="dark"] .english-tracker-status button{border-color:#3a4255;background:#202738;color:#d4d9e6}
+html[data-theme="dark"] .english-tracker-metric{border-color:#30384a;background:#191f2e}
+html[data-theme="dark"] .english-tracker-metric>div:first-child>span{color:#b5bdcc}
+html[data-theme="dark"] .english-tracker-metric strong{color:#e1e5ef}
+html[data-theme="dark"] .english-tracker-track{background:#303647}
+html[data-theme="dark"] .english-mark-practiced{border-color:#45405f;background:#242239;color:#c4b8ff}
+html[data-theme="dark"] .english-mark-practiced:hover:not(:disabled){border-color:#8170d4;background:#302b4d}
+html[data-theme="dark"] .english-mark-practiced[aria-pressed="true"],html[data-theme="dark"] .english-sentence-card.is-practiced,html[data-theme="dark"] .english-pattern-card.is-practiced{border-color:#345344;background:#1c3028;color:#b4d2be}
+html[data-theme="dark"] .english-test-actions .english-secondary-action[aria-pressed="true"]{border-color:#345344;background:#1c3028;color:#b4d2be}
+@media(max-width:850px){.english-progress-dashboard{grid-template-columns:1fr}.english-tracker-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){.english-progress-dashboard{gap:10px;padding:13px}.english-tracker-heading h2{font-size:16px}.english-tracker-heading p{font-size:12px}.english-tracker-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.english-tracker-status{align-items:flex-start;flex-direction:column}.english-mark-practiced{min-height:44px;font-size:11px}}
