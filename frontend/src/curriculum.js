@@ -2,7 +2,7 @@ const lesson = (id, title, topic, objective, explanation, example, exercise, sel
   id, title, topic, objective, explanation, example, exercise, selfCheck,
 });
 
-export const PHASES = [
+const RAW_PHASES = [
   {
     id: "java",
     title: "Java foundations",
@@ -437,6 +437,15 @@ export const PHASES = [
   },
 ];
 
-export const LESSONS = PHASES.flatMap((phase) =>
-  phase.lessons.map((item, index) => ({ ...item, phaseId: phase.id, phaseTitle: phase.title, day: PHASES.slice(0, PHASES.indexOf(phase)).reduce((count, earlier) => count + earlier.lessons.length, index + 1) })),
-);
+let nextDay = 0;
+export const PHASES = RAW_PHASES.map((phase) => ({
+  ...phase,
+  lessons: phase.lessons.map((item) => ({
+    ...item,
+    phaseId: phase.id,
+    phaseTitle: phase.title,
+    day: ++nextDay,
+  })),
+}));
+
+export const LESSONS = PHASES.flatMap((phase) => phase.lessons);
