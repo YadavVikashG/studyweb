@@ -30,8 +30,12 @@ public class AcademyApplication {
                 throw new IllegalStateException("Set ADMIN_EMAIL and an ADMIN_PASSWORD of at least 12 characters.");
             }
             String normalizedEmail = adminEmail.trim().toLowerCase(Locale.ROOT);
-            User configuredAdmin = users.findByEmail(normalizedEmail).orElseGet(
-                    () -> new User(normalizedEmail, null, passwordEncoder.encode(adminPassword), "ADMIN", Instant.now()));
+            var existingAdmin = users.findByEmail(normalizedEmail);
+            if (existingAdmin.isEmpty()) {
+                users.save(new User(normalizedEmail, null, passwordEncoder.encode(adminPassword), "ADMIN", Instant.now()));
+                return;
+            }
+            User configuredAdmin = existingAdmin.get();
             if (!configuredAdmin.getRole().equals("ADMIN")) {
                 configuredAdmin.setRole("ADMIN");
                 configuredAdmin.setPasswordHash(passwordEncoder.encode(adminPassword));

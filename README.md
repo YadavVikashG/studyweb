@@ -23,7 +23,7 @@ The admin must independently verify a learner's identity, then copy the generate
 
 1. In MongoDB Atlas, create a database and user, and allow-list the IP address that will run the backend.
 2. Copy `backend/.env.example` to `backend/.env`. Replace the MongoDB URI, admin credentials, and JWT secret. Keep values unquoted and do not commit this file; it is ignored by Git.
-3. Set `MONGODB_URI` to the Atlas connection string and `JWT_SECRET` to a random secret of at least 32 bytes. `ADMIN_EMAIL` and `ADMIN_PASSWORD` create the initial admin account on first startup; the admin password must be at least 12 characters.
+3. Set `MONGODB_URI` to the Atlas connection string and `JWT_SECRET` to a random secret of at least 32 bytes. On startup, `ADMIN_EMAIL` and `ADMIN_PASSWORD` create a missing admin or promote an existing non-admin account with that email. They do not overwrite the password of an account that is already an admin. The admin password must be at least 12 characters.
 4. Start the API from the `backend` directory:
 
    ```sh
@@ -67,7 +67,7 @@ The URLs below are examples; replace them with the domains shown in your own Rai
    ADMIN_PASSWORD=<a-unique-password-of-at-least-12-characters>
    ```
 
-   Copy the MongoDB URI from Atlas and substitute your database username, URL-encoded password, and cluster host. Generate a JWT secret on your computer with `openssl rand -base64 48`; paste its output directly into Railway's `JWT_SECRET` variable. Do not put these values in GitHub or Vercel. Railway provides the `PORT` variable automatically.
+   Copy the MongoDB URI from Atlas and substitute your database username, URL-encoded password, and cluster host. Generate a JWT secret on your computer with `openssl rand -base64 48`; paste its output directly into Railway's `JWT_SECRET` variable. Do not put these values in GitHub or Vercel. Railway provides the `PORT` variable automatically. The configured admin email is the username you enter on the sign-in page. If that email is already an admin in MongoDB, changing `ADMIN_PASSWORD` will not reset its existing password.
 
 2. **Allow the API to connect to Atlas.** In Atlas, open **Security → Network Access** and configure access for the backend service's outbound IP according to your hosting provider's current instructions. Keep the database user limited to the academy database.
 
